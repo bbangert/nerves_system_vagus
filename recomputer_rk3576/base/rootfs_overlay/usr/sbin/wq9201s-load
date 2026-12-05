@@ -1,0 +1,32 @@
+#!/bin/sh
+#
+# Load the WQ9201S WiFi driver and the HCI UART line discipline; called
+# from recomputer-pre-run.
+#
+# wq_wlan is not autoloaded: before its firmware is downloaded the SDIO
+# function IDs do not map to the driver, so nothing triggers a modprobe.
+# hci_uart provides the N_HCI line discipline a product layer's btattach
+# needs on /dev/ttyS4 once the driver has pushed the Bluetooth firmware.
+#
+# The loads run in the background because wq_wlan's init does the firmware
+# download over SDIO and erlinit waits for this script before starting
+# Erlang; a stuck chip must not hold up boot. VintageNet copes with wlan0
+# appearing after Erlang is up. Failures only go to the kernel log.
+
+klog() {
+    printf 'wq9201s-load: %s\n' "$*" > /dev/kmsg 2>/dev/null
+}
+
+load() {
+    if ! out=$(modprobe "$1" 2>&1); then
+        klog "modprobe $1 failed: $out"
+    fi
+}
+
+# hci_uart first, as on the factory image.
+(
+    load hci_uart
+    load wq_wlan
+) </dev/null >/dev/null 2>&1 &
+
+exit 0

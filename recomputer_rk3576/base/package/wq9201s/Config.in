@@ -1,0 +1,20 @@
+config BR2_PACKAGE_WQ9201S
+	bool "wq9201s"
+	depends on BR2_LINUX_KERNEL
+	help
+	  Out-of-tree driver and firmware for the WuQi WQ9201S (WiFi 6 +
+	  Bluetooth 5.4, SDIO WiFi / UART Bluetooth) on the reComputer
+	  RK3576 module kit, from Seeed's DKMS package, pinned by commit.
+
+	  Builds wq_wlan.ko (cfg80211 fullmac, SDIO only). It is not
+	  autoloaded: the chip is not matched by modalias until the module
+	  has downloaded its firmware, so load it explicitly (see
+	  wq9201s-load). With fw_sys=5 in wq_wlan_settings.ini the driver
+	  also downloads the Bluetooth firmware; attaching hci0 to
+	  /dev/ttyS4 (btattach, H4) is left to a product layer.
+
+	  Firmware and settings go to /lib/firmware. The driver source is
+	  GPL-2.0; the firmware is proprietary, redistributed by Seeed
+	  with vendor permission.
+
+	  https://github.com/Seeed-Studio/seeed_armbian_extension

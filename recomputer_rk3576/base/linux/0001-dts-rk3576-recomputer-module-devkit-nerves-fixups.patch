@@ -1,0 +1,19 @@
+From: Isaiah <isaiahdw@gmail.com>
+Subject: [PATCH] dts: rk3576-recomputer-module-devkit: enable the watchdog
+
+The wdt node is status = "disabled" in rk3576.dtsi and nothing in the
+Seeed module-devkit dts enables it. Nerves arms the hardware watchdog
+through Erlang's heart (nerves_heart on /dev/watchdog0 with
+WATCHDOG_NOWAYOUT).
+
+diff --git a/arch/arm64/boot/dts/rockchip/rk3576-recomputer-rk3576-module-devkit.dts b/arch/arm64/boot/dts/rockchip/rk3576-recomputer-rk3576-module-devkit.dts
+--- a/arch/arm64/boot/dts/rockchip/rk3576-recomputer-rk3576-module-devkit.dts
++++ b/arch/arm64/boot/dts/rockchip/rk3576-recomputer-rk3576-module-devkit.dts
+@@ -665,3 +665,7 @@
+ 		/* GPIO4_D4-D7 */
+ 		"", "", "", "";
+ };
++
++&wdt {
++	status = "okay";
++};

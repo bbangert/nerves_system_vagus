@@ -1,0 +1,22 @@
+# The env is a single raw 128 KiB block at byte 1 MiB of the eMMC user area
+# (GPT p1). ENV_OFFSET and ENV_SIZE must equal UBOOT_ENV_OFFSET x 512 and
+# UBOOT_ENV_COUNT x 512 in fwup_include/fwup-common.conf, the uboot-env.bin
+# size and rootfs_overlay/etc/fw_env.config; scripts/check-env-config.sh
+# enforces it. p1 keeps a plain Linux type GUID: with PARTITION_TYPE_GUID
+# (off here) env/mmc.c would move the env to the END of a partition typed
+# "U-Boot environment".
+CONFIG_ENV_IS_IN_MMC=y
+# CONFIG_ENV_IS_NOWHERE is not set
+# Fallback only: mach-rockchip's mmc_get_env_dev() picks the device SPL
+# booted from, which is the eMMC (alias mmc0) on this board.
+CONFIG_ENV_MMC_DEVICE_INDEX=0
+# User area, not the eMMC boot0/boot1 hardware partitions.
+CONFIG_ENV_MMC_EMMC_HW_PARTITION=0
+CONFIG_ENV_OFFSET=0x100000
+CONFIG_ENV_SIZE=0x20000
+# CONFIG_ENV_REDUNDANT is not set
+# `env info -d` lets the boot script refuse to save a default environment.
+CONFIG_CMD_NVEDIT_INFO=y
+# Nobody can reach a prompt (no serial console): boot without polling the
+# UART, so line noise on an unconnected RX cannot stop autoboot.
+CONFIG_BOOTDELAY=-2

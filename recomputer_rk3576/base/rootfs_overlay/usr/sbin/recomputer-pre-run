@@ -1,0 +1,64 @@
+#!/bin/sh
+#
+# erlinit --pre-run-exec hook. erlinit keeps only the last --pre-run-exec and
+# waits for it before starting Erlang, so everything the system needs that
+# early lives here; a product layer with its own hook must call this one.
+
+EEPROM=/sys/bus/i2c/devices/2-0050/eeprom
+# The SoM EEPROM holds the board's MAC as "XX:XX:XX:XX:XX:XX\n" at this byte.
+MAC_OFFSET=32
+
+klog() {
+    printf 'recomputer-pre-run: %s\n' "$*" > /dev/kmsg 2>/dev/null
+}
+
+# U-Boot's cpuid-derived ethaddr is kept on any doubt: a wrong MAC is worse
+# than a stable but non-unique one.
+set_eth0_mac() {
+    # Busybox sleep here has no fractions, so the one retry costs a second
+    # and only happens when the EEPROM or eth0 is not there yet.
+    tries=2
+    while [ ! -r "$EEPROM" ] || [ ! -d /sys/class/net/eth0 ]; do
+        tries=$((tries - 1))
+        if [ "$tries" -le 0 ]; then
+            klog "no EEPROM or no eth0, keeping the current MAC"
+            return
+        fi
+        sleep 1
+    done
+
+    mac=$(dd if="$EEPROM" bs=1 skip="$MAC_OFFSET" count=17 2>/dev/null)
+
+    # A blank EEPROM reads as 0xFF bytes, which no hex pattern matches.
+    case "$mac" in
+    [0-9A-Fa-f][0-9A-Fa-f]:[0-9A-Fa-f][0-9A-Fa-f]:[0-9A-Fa-f][0-9A-Fa-f]:[0-9A-Fa-f][0-9A-Fa-f]:[0-9A-Fa-f][0-9A-Fa-f]:[0-9A-Fa-f][0-9A-Fa-f]) ;;
+    *)
+        klog "EEPROM has no valid MAC at offset $MAC_OFFSET, keeping the current MAC"
+        return
+        ;;
+    esac
+
+    if [ "$mac" = 00:00:00:00:00:00 ]; then
+        klog "EEPROM MAC is all zero, keeping the current MAC"
+        return
+    fi
+
+    # Group bit of the first octet: a multicast address (broadcast included)
+    # is never a station address.
+    if [ $((0x${mac%%:*} & 1)) -ne 0 ]; then
+        klog "EEPROM MAC $mac is multicast, keeping the current MAC"
+        return
+    fi
+
+    if out=$(ip link set dev eth0 address "$mac" 2>&1); then
+        klog "eth0 MAC set to $mac from the EEPROM"
+    else
+        klog "setting eth0 MAC $mac failed: $out"
+    fi
+}
+
+set_eth0_mac
+
+/usr/sbin/wq9201s-load
+
+exit 0
