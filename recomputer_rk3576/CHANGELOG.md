@@ -1,0 +1,27 @@
+# Changelog
+
+Headings are this target's `VERSION`. Git tags are repo-wide and can differ;
+an entry names its repo tag where it does.
+
+## v0.1.0
+
+First release of this target. The board support is
+nerves_system_recomputer_rk3576 (vendored under `base/`): the Seeed
+reComputer RK3576 Module Dev Kit booting from its eMMC with mainline
+U-Boot, the Rockchip vendor kernel 6.1, A/B updates with automatic revert.
+Its hardware validation record is `base/README.md`.
+
+This layer adds what Vagus needs, the same set as rock_4d:
+
+* podman 6.1.4 + netavark + crun, conmon, catatonit, nftables and
+  util-linux, with `cgroup2` and `configfs` mounted by erlinit.
+* BlueZ + D-Bus with the diagnostic tools, `btattach` and `hciattach`, and
+  bluez-alsa. There is no `/etc/bluetooth/main.conf` and no USB dongle
+  firmware.
+* A BlueZ patch for `btattach` (`patches/bluez5_utils/`): built against
+  glibc 2.42 or newer it sets a garbage baud rate for every speed.
+* The shared kernel fragments (`linux-bluetooth.config`,
+  `linux-containers.config`, `linux-memory.config`) and `sysctl.conf`.
+
+Not run on the board yet: the Bluetooth attach and `btattach` with the
+patch. The image has not been built.
