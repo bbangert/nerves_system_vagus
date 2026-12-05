@@ -32,7 +32,7 @@ the UART is left to the application layer, once `wlan0` exists:
 btattach -B /dev/ttyS4 -N -P h4 -S 1500000
 ```
 
-This is untested until the first run on the board. The system ships no
+Measured to work once `wlan0` exists, with no rfkill step. The system ships no
 `/etc/bluetooth/main.conf` and no USB dongle firmware.
 
 ## How the layers fit

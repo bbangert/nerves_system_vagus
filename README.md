@@ -81,9 +81,13 @@ remove the boards' copies: delete those by hand.
 
 `shared/patches/<package>/` works the same way for Buildroot patches against a
 stock package, into `<target>/patches/<package>/` for the `PATCH_TARGETS`. A
-target opts in by appending `${NERVES_DEFCONFIG_DIR}/patches` to
-`BR2_GLOBAL_PATCH_DIR` in its `nerves_defconfig.fragment` and listing `patches`
-in `package_files()`.
+target opts in by adding it to `PATCH_TARGETS` in the Makefile, appending
+`${NERVES_DEFCONFIG_DIR}/patches` to `BR2_GLOBAL_PATCH_DIR` (in
+`nerves_defconfig.fragment` for base targets, directly in `nerves_defconfig`
+otherwise), listing `"patches"` in `package_files()` and adding a REUSE entry
+for `patches/**`. `make check` fails if an opted-in target does not consume
+the patches. The BlueZ `btattach` patch can be dropped at BlueZ 5.88 or newer,
+which contains upstream 12f5eb726c6e.
 
 (We can't reference `../shared` directly from a target, because a `sparse:`
 checkout only fetches that one subdir and the artifact checksum only covers

@@ -101,6 +101,10 @@ check:
 	    diff -r "$$p" "$$t/patches/$$(basename $$p)" >/dev/null 2>&1 || { echo "DRIFT: $$t/patches/$$(basename $$p) (run 'make sync')"; status=1; }; \
 	  done; \
 	done; \
+	for t in $(PATCH_TARGETS); do \
+	  grep -q '^BR2_GLOBAL_PATCH_DIR=.*$${NERVES_DEFCONFIG_DIR}/patches' "$$t/nerves_defconfig" || { echo "NOT CONSUMED: $$t/nerves_defconfig lacks \$${NERVES_DEFCONFIG_DIR}/patches in BR2_GLOBAL_PATCH_DIR"; status=1; }; \
+	  grep -q '"patches"' "$$t/mix.exs" || { echo "NOT CONSUMED: $$t/mix.exs package_files lacks \"patches\""; status=1; }; \
+	done; \
 	for t in $(BASE_TARGETS); do \
 	  scripts/sync-base.sh $$t --check || status=1; \
 	done; \

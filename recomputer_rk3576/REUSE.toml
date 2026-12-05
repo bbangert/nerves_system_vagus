@@ -35,7 +35,7 @@ path = [
 ]
 precedence = "aggregate"
 SPDX-FileCopyrightText = "Various"
-SPDX-License-Identifier = "GPL-2.0-only"
+SPDX-License-Identifier = "GPL-2.0-or-later"
 
 # Buildroot derived or related files
 # NOTE: packages here proactively have copyright assigned to the Buildroot

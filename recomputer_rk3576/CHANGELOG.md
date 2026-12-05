@@ -23,5 +23,7 @@ This layer adds what Vagus needs, the same set as rock_4d:
 * The shared kernel fragments (`linux-bluetooth.config`,
   `linux-containers.config`, `linux-memory.config`) and `sysctl.conf`.
 
-Not run on the board yet: the Bluetooth attach and `btattach` with the
-patch. The image has not been built.
+Built and run on the board with this layer: `btattach -B /dev/ttyS4 -N -P h4
+-S 1500000`, started once `wlan0` exists, gives `hci0` with a real address
+(no rfkill step needed) and `bluetoothd` discovered 10 LE devices in a 10 s
+scan. podman pulled and ran a container with its storage on `/data`.
