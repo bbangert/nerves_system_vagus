@@ -8,6 +8,10 @@
 # files (currently sysctl.conf), synced the same way into each target's
 # rootfs_overlay/etc/. shared/package/<name>/ holds Buildroot packages, synced
 # as whole directories into <target>/package/<name>/ for PKG_TARGETS.
+# shared/patches/<package>/ holds Buildroot patches for a stock package, synced
+# the same way into <target>/patches/<package>/ for PATCH_TARGETS; those
+# targets append ${NERVES_DEFCONFIG_DIR}/patches to BR2_GLOBAL_PATCH_DIR in
+# their nerves_defconfig.fragment.
 #
 # The base boards (BASE_TARGETS) are a product layer over a vendored board
 # system: <target>/base/ is a `git subtree --squash` of BASE_REPO_<target>,
@@ -22,18 +26,24 @@
 # Every target fork. rpi/rpi2 (no onboard BT) and x86_64 are included for USB
 # Bluetooth adapters + USB audio; the onboard-BT kernel symbols in the shared
 # fragment are inert there but harmless.
-TARGETS := dragon_q6a ha_green rock_4d rpi rpi0 rpi0_2 rpi2 rpi3 rpi3_64 rpi4 rpi5 rubik_pi3 x86_64
+TARGETS := dragon_q6a ha_green recomputer_rk3576 rock_4d rpi rpi0 rpi0_2 rpi2 rpi3 rpi3_64 rpi4 rpi5 rubik_pi3 x86_64
 
 # Only the boards that ship a container engine carry its Buildroot package.
-PKG_TARGETS := dragon_q6a ha_green rock_4d rpi3_64 rubik_pi3
+PKG_TARGETS := dragon_q6a ha_green recomputer_rk3576 rock_4d rpi3_64 rubik_pi3
 
-BASE_TARGETS := dragon_q6a ha_green rock_4d rubik_pi3
+# Boards that carry shared/patches/. Opt-in: a patch changes the artifact
+# checksum, so each board takes it with its own release.
+PATCH_TARGETS := recomputer_rk3576
+
+BASE_TARGETS := dragon_q6a ha_green recomputer_rk3576 rock_4d rubik_pi3
 BASE_REPO_dragon_q6a := https://github.com/bbangert/nerves_system_dragon_q6a.git
 BASE_REPO_ha_green := https://github.com/bbangert/nerves_system_ha_green.git
+BASE_REPO_recomputer_rk3576 := https://github.com/bbangert/nerves_system_recomputer_rk3576.git
 BASE_REPO_rock_4d := https://github.com/bbangert/nerves_system_rock_4d.git
 BASE_REPO_rubik_pi3 := https://github.com/bbangert/nerves_system_rubik_pi3.git
 
 PKGS := $(wildcard shared/package/*)
+PATCHES := $(wildcard shared/patches/*)
 CFG := $(wildcard shared/*.config)
 OVERLAY_FILES := $(wildcard shared/sysctl.conf)
 
@@ -59,6 +69,14 @@ sync:
 	    cp -a "$$p" "$$t/package/$$(basename $$p)"; \
 	    echo "synced $$p -> $$t/package/"; \
 	  done; \
+	done; \
+	for t in $(PATCH_TARGETS); do \
+	  for p in $(PATCHES); do \
+	    rm -rf "$$t/patches/$$(basename $$p)"; \
+	    mkdir -p "$$t/patches"; \
+	    cp -a "$$p" "$$t/patches/$$(basename $$p)"; \
+	    echo "synced $$p -> $$t/patches/"; \
+	  done; \
 	done
 	@for t in $(BASE_TARGETS); do scripts/sync-base.sh $$t || exit 1; done
 
@@ -77,6 +95,15 @@ check:
 	  for p in $(PKGS); do \
 	    diff -r "$$p" "$$t/package/$$(basename $$p)" >/dev/null 2>&1 || { echo "DRIFT: $$t/package/$$(basename $$p) (run 'make sync')"; status=1; }; \
 	  done; \
+	done; \
+	for t in $(PATCH_TARGETS); do \
+	  for p in $(PATCHES); do \
+	    diff -r "$$p" "$$t/patches/$$(basename $$p)" >/dev/null 2>&1 || { echo "DRIFT: $$t/patches/$$(basename $$p) (run 'make sync')"; status=1; }; \
+	  done; \
+	done; \
+	for t in $(PATCH_TARGETS); do \
+	  grep -q '^BR2_GLOBAL_PATCH_DIR=.*$${NERVES_DEFCONFIG_DIR}/patches' "$$t/nerves_defconfig" || { echo "NOT CONSUMED: $$t/nerves_defconfig lacks \$${NERVES_DEFCONFIG_DIR}/patches in BR2_GLOBAL_PATCH_DIR"; status=1; }; \
+	  grep -q '"patches"' "$$t/mix.exs" || { echo "NOT CONSUMED: $$t/mix.exs package_files lacks \"patches\""; status=1; }; \
 	done; \
 	for t in $(BASE_TARGETS); do \
 	  scripts/sync-base.sh $$t --check || status=1; \
