@@ -1,0 +1,29 @@
+# Licensing map
+
+This repository derives from nerves_system_rock_4d (originally by isaiahdw,
+for the Radxa ROCK 4D), seeded at v0.2.5; its build scaffolding, fwup configs
+and kernel patch originate there.
+
+This repository combines content under several licenses. The full license
+texts are in LICENSES/.
+
+| Content | License |
+| --- | --- |
+| Build configuration, fwup configs, scripts, docs (this project's own files) | GPL-2.0-or-later |
+| `linux/0001-*.patch` (Linux kernel device-tree patch) | GPL-2.0-only (kernel license) |
+| `uboot/rkbin/*.bin`, `uboot/rkbin/*.elf` (committed binaries: RK3576 DDR init, BL31; packed into the Buildroot-built `idbloader.img` and `u-boot.itb`) | Rockchip proprietary (rockchip-linux/rkbin — `uboot/rkbin/LICENSE` = LICENSES/LICENSE.rockchip-rkbin) |
+| `uboot/rk3576_spl_loader_v1.09.108.bin` (committed binary) | Rockchip proprietary (rkbin components — LICENSES/LICENSE.rockchip-rkbin) |
+| `package/libmali/include/*` (Khronos headers) | Khronos/MIT-style, see file headers |
+| `package/wq9201s` build files | GPL-2.0-or-later |
+| WQ9201S driver source (`wq_wlan.ko`, built from Seeed's `wq9201s-wifi-bt-dkms/src`) | GPL-2.0, © WuQi Micro (LICENSES/LICENSE.wq9201s = Seeed's `debian/copyright`) |
+| WQ9201S firmware `wq9201_*.bin` and `wq_wlan_settings.ini` (installed to `/lib/firmware`) | WuQi proprietary; Seeed's copyright file: "Proprietary firmware binaries and factory default settings; redistributed with vendor permission for use with WQ9201S modules." |
+
+Downloaded at build time (not in this repository): the ARM Mali libmali
+userspace blob (Rockchip's public libmali distribution, proprietary), the
+Rockchip RKNN NPU runtime (librknnrt via airockchip/rknn-toolkit2,
+proprietary), the WuQi WQ9201S WiFi/BT driver, firmware and settings file
+(Seeed-Studio/seeed_armbian_extension, `wq9201s-wifi-bt-dkms/`; copyright
+file = LICENSES/LICENSE.wq9201s), the Linux kernel (GPL-2.0-only), U-Boot
+(GPL-2.0-or-later), Buildroot packages (various). Built firmware images
+therefore contain proprietary firmware alongside GPL components, as is
+usual for embedded Linux board support.
