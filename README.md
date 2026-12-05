@@ -130,8 +130,22 @@ LBA 2654208  +-------------------------------+  1296 MiB
 `data` is marked `expand`: fwup grows it to the end of the disk when it
 writes a device directly. An image file, as used for the MaskROM flash
 below, keeps the 512 MiB minimum, and the kernel then logs "GPT: Alternate
-GPT header not at the end of the disk"; nothing in the base grows the
-partition afterwards.
+GPT header not at the end of the disk". The base does not grow it itself:
+the `expand-data` task in `ops.fw` (`/usr/share/fwup/ops.fw`) rewrites the
+GPT to the real disk size, writing only LBA 0-33 and the backup GPT at the
+tail, and a product runs it on first boot, then reboots and runs
+`resize2fs /dev/rootdisk0p5`. It refuses a disk without this system's slot
+metadata in the env, or whose `nerves_fw_layout` (recorded by `complete`)
+differs from the layout `ops.fw` was built with. A disk flashed before that
+variable existed, with the stock layout above, needs
+`fw_setenv nerves_fw_layout 2048,32768,557056,1605632,2654208` first.
+
+Measured on a board flashed before the variable existed: after that
+`fw_setenv`, `fwup -t expand-data -d /dev/rootdisk0 /usr/share/fwup/ops.fw`,
+a reboot and an online `resize2fs /dev/rootdisk0p5`, `/root` grew from
+488 MiB to 56.1 GiB on the 58.2 GiB eMMC. The loader areas were
+byte-identical before and after, and the "Alternate GPT header" warning was
+gone.
 
 ## Hardware support
 
@@ -141,15 +155,16 @@ Measured on one board running this system.
 | --- | --- | --- |
 | Boot | Yes | Mainline U-Boot v2027.01-rc3 `generic-rk3576` + DDR TPL v1.08. Kernel log starts at about 3.8 s; SSH is open about 15 s after reset (5 warm boots: 14.6 to 16.1 s) and about 10 s after power-on by the kernel clock (3 power cycles, 3 clean boots) |
 | A/B OTA | Yes | OTA to the other slot, automatic rollback of an unvalidated slot on the next reboot, a validated slot persisting, and manual revert all pass. The loader areas (LBA 64-2047, 16384-32767) stay byte-identical and a steady-state reboot leaves the env block byte-identical |
-| RAM | Yes | `MemTotal` 8125516 kB. `memtester` is included for checking the DDR init |
+| RAM | Yes | `MemTotal` 8125516 kB. `memtester 1024M 1` passed (all tests ok, about 7 min) with the shipped DDR TPL v1.08. `memtester` is included for checking the DDR init |
 | eMMC | Yes | HS400 enhanced strobe, 200 MHz, 8-bit. The kernel's Rockchip vendor-storage options are off so the kernel cannot write into the loader area |
-| Ethernet | Yes | One GbE: GMAC0 + Realtek RTL8211F (`CONFIG_REALTEK_PHY`). DHCP works. MAC: see below |
-| WiFi (WQ9201S) | Yes | Station mode with WPA2-PSK (CCMP, 5 GHz channel 36, -79 dBm: joined and got DHCP in 20 s) and WPA3-SAE on an SAE-only network with management-frame protection required (5 s); SSH over `wlan0` works. AP mode and `p2p0` are untested. Out-of-tree `wq_wlan` 2.2.3.94 loads from the pre-run hook; `wlan0` and `p2p0` appear after about 7 s. `RegData_0x_4366.bin` firmware lookups fail harmlessly. The Broadcom `bcmdhd` driver is not built |
-| Bluetooth | Untested | WQ9201S, H4 over UART4 (`/dev/ttyS4`). The base provides `hci_uart` and the H4 line discipline only; BlueZ and the attach step are a product-layer concern (after `wlan0` exists, since the WiFi driver downloads the BT firmware) |
+| Ethernet | Yes | One GbE: GMAC0 + Realtek RTL8211F (`CONFIG_REALTEK_PHY`). DHCP works. `eth0` takes the EEPROM MAC (the pre-run hook was run on the board; U-Boot's cpuid-derived one before). See Ethernet MAC |
+| WiFi (WQ9201S) | Yes | Station mode with WPA2-PSK (CCMP, 5 GHz channel 36, -79 dBm: joined and got DHCP in 20 s) and WPA3-SAE on an SAE-only network with management-frame protection required (5 s); SSH over `wlan0` works. AP mode and `p2p0` are untested. Out-of-tree `wq_wlan` 2.2.3.94 loads from the pre-run hook; `wlan0` and `p2p0` appear after about 7 s. `RegData_0x_4366.bin` firmware lookups fail harmlessly. The Broadcom `bcmdhd` driver is not built (absent from `lsmod`; only `wq_wlan`, `cfg80211`, `hci_uart` and `btrk` are loaded) |
+| Bluetooth | Yes (with a product layer) | WQ9201S, H4 over UART4 (`/dev/ttyS4`). The base provides `hci_uart` and the H4 line discipline only and ships no BlueZ; BlueZ and the attach step are a product-layer concern (after `wlan0` exists, since the WiFi driver downloads the BT firmware). Measured with BlueZ 5.86 from the nerves_system_vagus product layer, once `wlan0` exists: `btattach -B /dev/ttyS4 -N -P h4 -S 1500000` gives `hci0` (Bus UART) with a real BD address and no HCI errors, and `bluetoothd` discovers LE devices (10 seen in a 10 s scan). BlueZ up to at least 5.87 needs upstream commit 12f5eb726c6e (btattach: use cfsetspeed) when built against glibc 2.42 or newer, otherwise `btattach -S` sets a wrong baud rate |
 | microSD | Untested | Slot on the IO board |
 | RTC (PCF85063) | Partial | Readable and settable. The test unit has no backup battery, so the kernel logs "Power loss detected, invalid time" at every cold boot until the clock is set; hold-over across power-off is untested |
 | EEPROM | Yes | AT24 at `/sys/bus/i2c/devices/2-0050/eeprom`: bytes 0-29 `rk35xx01A0SN` + serial, then at offset 32 the MAC as ASCII, e.g. `2C:F7:F1:xx:xx:xx` |
-| Watchdog | Yes | Synopsys DesignWare via `nerves_heart`, 44 s timeout. Applications must complete the heart init handshake or heart reboots the board |
+| Watchdog | Partial | Synopsys DesignWare via `nerves_heart`, 44 s timeout. Applications must complete the heart init handshake or heart reboots the board. Only the handshake was tested; a watchdog-forced reset was not |
+| Crash logs (pstore) | Yes | A forced panic (`echo c > /proc/sysrq-trigger`, `kernel.panic` = 10) rebooted back to the same slot, SSH was open again 24 s after it dropped, and `/sys/fs/pstore/dmesg-ramoops-0` held the panic log: ramoops survives a warm reset |
 | Fan | Yes | `pwm-fan`: PWM 255 gives 9662 rpm, 128 gives 5566 rpm, 0 stops it; the thermal governor spins it by itself under load |
 | Thermals | Yes | Idle 30.5 C; 8 cores busy for 2 min 40.7 C with no throttling (big cores stay at 2208 MHz) |
 | User LED | Yes | `user-led` with the heartbeat trigger |
@@ -164,17 +179,16 @@ Measured on one board running this system.
 | Cameras / CSI | Not supported | Camera sensor drivers are not built |
 | RK1820 accelerator | Not supported | No endpoint-mode kernel support or firmware in this system |
 
-Not yet run on the board: the EEPROM MAC hook (see Ethernet MAC) and the `bcmdhd` removal. Both are built; the WiFi results above were measured before them.
-
 ### Ethernet MAC
 
 The kernel's gmac0 has no nvmem cell and vendor storage is off, so the MAC
-would stay U-Boot's `ethaddr`, derived from the SoC's cpuid
-(a locally administered address such as `ea:54:63:xx:xx:xx`). `/usr/sbin/recomputer-pre-run`
-runs before Erlang starts, reads the 17 ASCII characters at EEPROM offset 32
-and sets them on `eth0` with `ip link set`. The address must be six
-colon-separated hex pairs, not all zero, and not multicast or broadcast. On
-anything else (EEPROM missing, blank or invalid; no `eth0`) it keeps
+would stay U-Boot's `ethaddr`, derived from the SoC's cpuid (a locally
+administered address such as `ea:54:63:xx:xx:xx`).
+`/usr/sbin/recomputer-pre-run` runs before Erlang starts, reads the 17 ASCII
+characters at EEPROM offset 32 and sets them on `eth0` with `ip link set`.
+Verified on the board: `eth0` came up with the EEPROM MAC. The address must be
+six colon-separated hex pairs, not all zero, and not multicast or broadcast.
+On anything else (EEPROM missing, blank or invalid; no `eth0`) it keeps
 U-Boot's address and logs one line to the kernel log. It waits at most one
 second for the EEPROM and `eth0`.
 
@@ -204,9 +218,11 @@ mix compile
 
 ### Using in an application
 
-The package is not on Hex and no prebuilt artifact is published yet; depend
-on this repository and build the system from source (takes a long time
-cold):
+The package is not on Hex; depend on this repository. The `v0.1.0` tag's CI
+build attaches the system artifact to the GitHub release, and `mix` fetches
+it through `artifact_sites`. The snippet below sets `compile: true`, which
+builds from source instead (takes a long time cold); drop it to use the
+artifact:
 
 ```elixir
 @all_targets [:recomputer_rk3576]
@@ -302,8 +318,8 @@ debugged without one:
   (the UART) only.
 - **pstore.** After a kernel panic or watchdog reset, the previous boot's
   kernel log is in `/sys/fs/pstore` (mounted by erlinit). It survives only
-  a warm reset, and whether the loader leaves that RAM intact is
-  unverified.
+  a warm reset; a forced kernel panic left its log in `dmesg-ramoops-0`
+  after the reboot. The watchdog-reset path was not tested.
 - **User LED.** Dark: the U-Boot script never ran. Steady: it ran but no
   kernel took the LED. Blinking: Linux is running. Whether the pin is in
   GPIO mode at that point is unverified.
