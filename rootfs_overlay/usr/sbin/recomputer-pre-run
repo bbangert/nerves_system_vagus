@@ -60,5 +60,6 @@ set_eth0_mac() {
 set_eth0_mac
 
 /usr/sbin/wq9201s-load
+/usr/sbin/rk1820-load
 
 exit 0

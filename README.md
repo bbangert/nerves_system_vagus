@@ -11,8 +11,18 @@ kernel and mainline U-Boot.
 **Status:** boots on hardware. A `complete` image flashed over MaskROM
 booted first try, SSH is up about 15 s after reset, and OTA to the other
 slot, automatic rollback of an unvalidated slot and manual revert all
-work. See [Hardware support](#hardware-support) for what has and has not
+work. The GPU, NPU, RGA and hardware video codecs also work from a product
+layer. See [Hardware support](#hardware-support) for what has and has not
 been exercised.
+
+![reComputer RK3576 IO Board, top and bottom view](assets/recomputer-rk3576-mainboard.webp)
+
+In the picture: the Maskrom button is the BOOT key held at power-on for the
+MaskROM flash, and the USB Type-C port is the OTG port cabled to the
+flashing host. The 4-pin cooling fan interface is the `pwm-fan` header, and
+the CR2032 holder is the RTC backup battery. The RK1820 card sits in the
+M.2 slot; its 2-pin lead goes to the 12 V power connector and is the card's
+power supply, so the PCIe link needs it plugged in.
 
 ## Which board this is
 
@@ -33,9 +43,9 @@ for the absence of SPI NOR and for a single Ethernet port instead.
 
 The RK3576 BootROM tries eMMC, then the SD card, then USB MaskROM. The
 eMMC SoM has no SPI NOR (the footprint is unpopulated), so the whole boot
-chain lives on the eMMC. The IO board's BOOT key straps the board into
-MaskROM. The BootROM always runs first, so a bad write to the eMMC is
-always recoverable over USB.
+chain lives on the eMMC. The IO board's BOOT key (the Maskrom button)
+straps the board into MaskROM. The BootROM always runs first, so a bad
+write to the eMMC is always recoverable over USB.
 
 ```
 BootROM (eMMC -> SD -> USB MaskROM)
@@ -149,7 +159,14 @@ gone.
 
 ## Hardware support
 
-Measured on one board running this system.
+Measured on one board running this system. The GPU, NPU, RGA and MPP
+results were measured from inside an app container on the Vagus product
+system built on this base (Vagus 0.17.0), with the public
+[`rockchip_probe`](https://github.com/bbangert/ha-bench-addons/tree/main/rockchip_probe)
+bench app 0.2.0; the userspace libraries come from that app's image. They
+show that each block works, not how fast a given workload runs. An OTA
+through the product's update path, from a local build to a released build,
+was validated across a reboot with the loader areas byte-identical.
 
 | Feature | Status | Notes |
 | --- | --- | --- |
@@ -159,25 +176,26 @@ Measured on one board running this system.
 | eMMC | Yes | HS400 enhanced strobe, 200 MHz, 8-bit. The kernel's Rockchip vendor-storage options are off so the kernel cannot write into the loader area |
 | Ethernet | Yes | One GbE: GMAC0 + Realtek RTL8211F (`CONFIG_REALTEK_PHY`). DHCP works. `eth0` takes the EEPROM MAC (the pre-run hook was run on the board; U-Boot's cpuid-derived one before). See Ethernet MAC |
 | WiFi (WQ9201S) | Yes | Station mode with WPA2-PSK (CCMP, 5 GHz channel 36, -79 dBm: joined and got DHCP in 20 s) and WPA3-SAE on an SAE-only network with management-frame protection required (5 s); SSH over `wlan0` works. AP mode and `p2p0` are untested. Out-of-tree `wq_wlan` 2.2.3.94 loads from the pre-run hook; `wlan0` and `p2p0` appear after about 7 s. `RegData_0x_4366.bin` firmware lookups fail harmlessly. The Broadcom `bcmdhd` driver is not built (absent from `lsmod`; only `wq_wlan`, `cfg80211`, `hci_uart` and `btrk` are loaded) |
-| Bluetooth | Yes (with a product layer) | WQ9201S, H4 over UART4 (`/dev/ttyS4`). The base provides `hci_uart` and the H4 line discipline only and ships no BlueZ; BlueZ and the attach step are a product-layer concern (after `wlan0` exists, since the WiFi driver downloads the BT firmware). Measured with BlueZ 5.86 from the nerves_system_vagus product layer, once `wlan0` exists: `btattach -B /dev/ttyS4 -N -P h4 -S 1500000` gives `hci0` (Bus UART) with a real BD address and no HCI errors, and `bluetoothd` discovers LE devices (10 seen in a 10 s scan). BlueZ up to at least 5.87 needs upstream commit 12f5eb726c6e (btattach: use cfsetspeed) when built against glibc 2.42 or newer, otherwise `btattach -S` sets a wrong baud rate |
+| Bluetooth | Yes (with a product layer) | WQ9201S, H4 over UART4 (`/dev/ttyS4`). The base provides `hci_uart` and the H4 line discipline only and ships no BlueZ; BlueZ and the attach step are a product-layer concern (after `wlan0` exists, since the WiFi driver downloads the BT firmware). Measured with BlueZ 5.86 from the nerves_system_vagus product layer, once `wlan0` exists: `btattach -B /dev/ttyS4 -N -P h4 -S 1500000` gives `hci0` (Bus UART) with a real BD address and no HCI errors, and `bluetoothd` discovers LE devices (10 seen in a 10 s scan). With the product layer's supervised attach, Home Assistant sees BLE devices. BlueZ up to at least 5.87 needs upstream commit 12f5eb726c6e (btattach: use cfsetspeed) when built against glibc 2.42 or newer, otherwise `btattach -S` sets a wrong baud rate |
 | microSD | Untested | Slot on the IO board |
 | RTC (PCF85063) | Partial | Readable and settable. The test unit has no backup battery, so the kernel logs "Power loss detected, invalid time" at every cold boot until the clock is set; hold-over across power-off is untested |
 | EEPROM | Yes | AT24 at `/sys/bus/i2c/devices/2-0050/eeprom`: bytes 0-29 `rk35xx01A0SN` + serial, then at offset 32 the MAC as ASCII, e.g. `2C:F7:F1:xx:xx:xx` |
 | Watchdog | Partial | Synopsys DesignWare via `nerves_heart`, 44 s timeout. Applications must complete the heart init handshake or heart reboots the board. Only the handshake was tested; a watchdog-forced reset was not |
 | Crash logs (pstore) | Yes | A forced panic (`echo c > /proc/sysrq-trigger`, `kernel.panic` = 10) rebooted back to the same slot, SSH was open again 24 s after it dropped, and `/sys/fs/pstore/dmesg-ramoops-0` held the panic log: ramoops survives a warm reset |
-| Fan | Yes | `pwm-fan`: PWM 255 gives 9662 rpm, 128 gives 5566 rpm, 0 stops it; the thermal governor spins it by itself under load |
+| Fan | Yes | The 4-pin cooling fan header, `pwm-fan`: PWM 255 gives 9662 rpm, 128 gives 5566 rpm, 0 stops it; the thermal governor spins it by itself under load |
 | Thermals | Yes | Idle 30.5 C; 8 cores busy for 2 min 40.7 C with no throttling (big cores stay at 2208 MHz) |
-| User LED | Yes | `user-led` with the heartbeat trigger |
+| User LED | Yes | `user-led` with the heartbeat trigger; seen blinking on the board |
 | HDMI | Untested | Kernel framebuffer console on `tty1`; a KMS application takes the display over |
 | DP / Type-C | Untested | The Type-C port is OTG with DisplayPort alt-mode (AW35615 controller) |
 | USB host | Partial | The hub enumerates; no device tested |
 | Audio (ES8311) | Partial | ALSA cards `es8311`, `hdmi0` and `dp0` are present; playback untested |
-| GPU (Mali-G52 MC3) | Partial | `mali0` probes ("Mali-G52 3 cores r1p0", DDK g29p1) but its OPP table fails to load ("no supported OPPs") and it continues without devfreq. No rendering test yet |
-| NPU (RKNPU) | Partial | RKNPU v0.9.8 driver is up; librknnrt 2.3.2 is in `package/librknnrt` |
-| RGA / MPP | Untested | The vendor kernel carries the RGA driver; no MPP userspace is built here |
-| PCIe M.2 M-key | No | With the RK1820 accelerator card seated the link does not come up ("PCIe Link Fail, LTSSM is 0x3") |
+| GPU (Mali-G52 MC3) | Yes | OpenGL ES 3.2 through GBM on `/dev/dri/card0` with no display connected: complete FBO, exact pixel read-back. Kernel driver and userspace DDK are both g29p1. Surfaceless EGL does not work; use GBM on the card node. The OPP table fails to load ("no supported OPPs") so the GPU runs without devfreq; rendering is unaffected |
+| NPU (RKNPU) | Yes | Driver 0.9.8 with librknnrt 2.3.2 (`package/librknnrt`): Rockchip's resnet18 example returns the reference top-5 and runs about 136 inferences per second in a loop (6.96 ms average) |
+| RGA | Yes | RGA2 Pro, librga 1.10.5. A letterbox conversion (NV12 to RGB, BT.601 limited) matches a CPU reference and takes about 2.2 ms against 15.9 ms on the CPU; 500 consecutive jobs gave identical output. Works with buffers from the `system`, `system-uncached` and `rk-dma-heap-cma` dma-heaps and with plain user memory; RGBA resize on the `reserved` dma-heap fails. The base ships no librga |
+| MPP (video codecs) | Yes | Hardware H.264 decode (`h264d_vdpu383`) and H.265 decode (`h265d_vdpu383`) of 720p test clips, 150/150 frames each; hardware H.264 encode (`hal_h264e_vepu510`), 30/30 frames. No MPP userspace is built here; the libraries come from the app's image |
+| PCIe M.2 M-key | Yes | With the RK1820 card seated and its 2-pin lead plugged into the 12 V power connector, the link comes up Gen2 x1 about 6 s into boot and the card enumerates as `0000:01:00.0 [1d87:182a]`; with the lead unplugged the kernel logs "PCIe Link Fail, LTSSM is 0x3". Only this card was tried; no NVMe SSD was tested |
 | Cameras / CSI | Not supported | Camera sensor drivers are not built |
-| RK1820 accelerator | Not supported | No endpoint-mode kernel support or firmware in this system |
+| RK1820 accelerator | Partial | The host driver `pcie-rkep` is built as a module and loads at boot when the card (`1d87:182a`) is present, creating `/dev/pcie-rkep-0000:01:00.0`. The card also needs Rockchip's RKNN3 runtime v1.2.0 (card firmware, `pcie_upgrade_tool`, `rknn3_transfer_proxy`, `librknn3_api`), which is not part of this system (Rockchip publishes it without a redistribution licence). Run by hand, firmware push then proxy brought the card to `rknn-smi`: Online, Health OK, RM1820MC0-F, 2560 MB memory; the firmware must be pushed again after every power-on. Until the firmware is loaded the card's fan runs at full speed; afterwards the card's firmware controls it (0 % duty at 25 C, fan stopped). The `pwm-fan` header is unrelated. Run by hand, the runtime ran inference on the card: MobileNetV2 in 3.1 ms per model run, a YOLOX-s 640 model in 34 ms. Nothing starts the card at boot |
 
 ### Ethernet MAC
 
@@ -198,14 +216,19 @@ erlinit honours a single `--pre-run-exec` and waits for it before starting
 Erlang. This system sets it to `/usr/sbin/recomputer-pre-run`, which sets
 the MAC and then calls `/usr/sbin/wq9201s-load` (loads `hci_uart` and
 `wq_wlan`; in the background, because the driver downloads firmware over
-SDIO). A product layer that overrides the hook must call
-`recomputer-pre-run`.
+SDIO), then `/usr/sbin/rk1820-load`, which loads `pcie-rkep` only when PCI
+`1d87:182a` (the RK1820 card) is present; it waits for the card in the
+background for up to 30 s of uptime, because rk-pcie probes in a kernel
+thread and the link can come up after the hook runs.
+A product layer that overrides the hook must call `recomputer-pre-run`.
 
 Kernel: [armbian/linux-rockchip](https://github.com/armbian/linux-rockchip)
 branch `rk-6.1-rkr7.2` (6.1.172), pinned by commit in `nerves_defconfig`.
 The board's device tree is already in that tree; `linux/0001` only enables
-the watchdog node. The configuration is the in-tree `rockchip_linux_defconfig`
-plus `linux/rk3576.config` and `linux/nerves.config`.
+the watchdog node, and `linux/0002` is Rockchip's pcie-rkep reset-locking
+commit, which the RK1820 runtime expects. The configuration is the in-tree
+`rockchip_linux_defconfig` plus `linux/rk3576.config` and
+`linux/nerves.config`.
 
 ## Building
 
@@ -218,7 +241,7 @@ mix compile
 
 ### Using in an application
 
-The package is not on Hex; depend on this repository. The `v0.1.0` tag's CI
+The package is not on Hex; depend on this repository. The `v0.1.1` tag's CI
 build attaches the system artifact to the GitHub release, and `mix` fetches
 it through `artifact_sites`. The snippet below sets `compile: true`, which
 builds from source instead (takes a long time cold); drop it to use the
@@ -253,7 +276,7 @@ not apply. The sequence below flashed a board end to end.
    fwup -a -d recomputer.img -t complete -i <firmware>.fw
    ```
 
-2. Hold the BOOT key on the IO board while applying power, with the Type-C
+2. Hold the Maskrom (BOOT) button on the IO board while applying power, with the Type-C
    OTG port connected to the host. The board enumerates as `2207:350e`.
 
 3. Flash:

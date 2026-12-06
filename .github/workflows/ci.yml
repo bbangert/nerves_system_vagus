@@ -55,7 +55,11 @@ jobs:
           failed=$(echo "$out" | sed -n '/^Failed checks:/,$p' | grep '^ensure' || true)
           test -z "$failed"
 
-      - run: shellcheck post-build.sh post-createfs.sh scripts/*.sh rootfs_overlay/usr/sbin/recomputer-bootloader rootfs_overlay/usr/sbin/recomputer-pre-run rootfs_overlay/usr/sbin/wq9201s-load
+      - run: shellcheck post-build.sh post-createfs.sh scripts/*.sh rootfs_overlay/usr/sbin/recomputer-bootloader rootfs_overlay/usr/sbin/recomputer-pre-run rootfs_overlay/usr/sbin/wq9201s-load rootfs_overlay/usr/sbin/rk1820-load
+
+      - run: scripts/test-rk1820-load.sh
+
+      - run: scripts/check-rkep-patch.sh
 
   build:
     # Full Buildroot builds are slow, so only on tags or a manual run.
