@@ -83,6 +83,7 @@ defmodule NervesSystemRecomputerRk3576.MixProject do
   defp docs do
     [
       extras: ["README.md", "CHANGELOG.md"],
+      assets: %{"assets" => "assets"},
       main: "readme",
       source_ref: "v#{@version}",
       source_url: @source_url,
@@ -102,6 +103,7 @@ defmodule NervesSystemRecomputerRk3576.MixProject do
 
   defp package_files do
     [
+      "assets",
       "fwup_include",
       "linux",
       "package",

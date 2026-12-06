@@ -3,6 +3,14 @@
 Headings are this target's `VERSION`. Git tags are repo-wide and can differ;
 an entry names its repo tag where it does.
 
+## v0.1.1
+
+Moves base to nerves_system_recomputer_rk3576 v0.1.1. When the RK1820 card
+(`1d87:182a`) is present, `pcie-rkep` now loads at boot; boards without it
+load nothing. The kernel also carries Rockchip's pcie-rkep reset-locking
+commit (`4c915dd9`), which the RK1820 runtime expects. `base/CHANGELOG.md`
+has the details and the hardware measurements.
+
 ## v0.1.0
 
 First release of this target. The board support is

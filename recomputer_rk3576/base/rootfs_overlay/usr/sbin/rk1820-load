@@ -1,0 +1,59 @@
+#!/bin/sh
+#
+# Load pcie-rkep when the RK1820 card is present; called from
+# recomputer-pre-run.
+#
+# The driver registers its ID table under bus "pcie_rkep", not "pci", so the
+# module has no modalias and nothing loads it for the card. Matching the exact
+# card ID keeps it out on boards without the card.
+#
+# rk-pcie probes in a kernel thread (CONFIG_PCIE_RK_THREADED_INIT), so the card
+# can enumerate after this runs: its link came up 5.9 s into boot. The wait runs
+# in the background so erlinit does not wait for it, and gives up at WAIT_UNTIL
+# seconds of uptime, well past the driver's last chance to enumerate the card
+# (two link attempts of 0.5 s PERST# + 2 s training with a 1 s power cycle
+# between). Failures only go to the kernel log.
+#
+# SYSFS_ROOT, UPTIME, KMSG and MODPROBE are overridden by
+# scripts/test-rk1820-load.sh.
+
+VENDOR=0x1d87
+DEVICE=0x182a
+WAIT_UNTIL=30
+
+SYSFS_ROOT=${SYSFS_ROOT:-}
+UPTIME=${UPTIME:-/proc/uptime}
+KMSG=${KMSG:-/dev/kmsg}
+MODPROBE=${MODPROBE:-modprobe}
+
+klog() {
+    printf 'rk1820-load: %s\n' "$*" > "$KMSG" 2>/dev/null
+}
+
+card_present() {
+    for dev in "$SYSFS_ROOT"/sys/bus/pci/devices/*; do
+        read -r vendor < "$dev/vendor" 2>/dev/null || continue
+        read -r device < "$dev/device" 2>/dev/null || continue
+        if [ "$vendor" = "$VENDOR" ] && [ "$device" = "$DEVICE" ]; then
+            return 0
+        fi
+    done
+    return 1
+}
+
+before_deadline() {
+    read -r up _ < "$UPTIME" 2>/dev/null || return 1
+    [ "${up%%.*}" -lt "$WAIT_UNTIL" ]
+}
+
+(
+    while ! card_present; do
+        before_deadline || exit 0
+        sleep 1
+    done
+    if ! out=$("$MODPROBE" pcie-rkep 2>&1); then
+        klog "modprobe pcie-rkep failed: $out"
+    fi
+) </dev/null >/dev/null 2>&1 &
+
+exit 0
