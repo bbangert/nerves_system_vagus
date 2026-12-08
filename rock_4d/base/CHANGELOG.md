@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.2.6
+
+- nerves_system_br 1.35.3 -> 1.35.5 (Buildroot 2026.08.1 -> 2026.08.2,
+  Erlang/OTP 29.1.3, fwup 1.17.2). CI and `.tool-versions` use the matching
+  host OTP 29.1.3.
+- Kernel: `armbian/linux-rockchip` `rk-6.1-rkr7.2` moves from 85855096 to
+  a0e08036 (still 6.1.172; 14 commits). None touch the RK3576 ROCK 4D device tree or its patches; the
+  resolved kernel config is unchanged.
+
 ## v0.2.5
 
 - Both fans are now driven from the SoC temperature: the board's own fan

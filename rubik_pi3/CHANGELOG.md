@@ -1,5 +1,20 @@
 # Changelog
 
+## v0.7.0
+
+Repo tag v0.12.0. Kernel moves from Qualcomm's qcom-next tree to mainline
+stable 7.3.8, with nerves_system_br 1.35.5. Base moves to
+nerves_system_rubik_pi3 v0.2.0, which booted this kernel on a board by A/B
+OTA; this release is not yet hardware-validated.
+
+* `nerves_system_br` 1.35.3 → 1.35.5: Buildroot 2026.08.1 → 2026.08.2,
+  Erlang/OTP 29.1.2 → 29.1.3.
+* Kernel `qcom-next-7.3-rc4-20261014` → mainline 7.3.8. Base adds kernel
+  patches 0005-0007 (two qcom-next fixes mainline lacks) and its CHANGELOG
+  lists what the DTB and kernel lose against qcom-next.
+* Transparent hugepages are off, and the CMA and legacy-iptables requests that
+  never took effect are gone.
+
 ## v0.6.0
 
 Repo tag v0.8.0. nerves_system_br and toolchain update, plus the board id

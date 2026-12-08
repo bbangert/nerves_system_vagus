@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.2.0
+
+- Kernel moved from the vendor 6.1 line (`rk-6.1-rkr7.2`, 6.1.172) to the
+  vendor 6.12 line (`armbian/linux-rockchip` `rk-6.12-rkr1.1`, 6.12.81). The
+  NPU (`rknpu` 0.9.8), Mali (`kbase` g29p1), MPP and RGA2 (1.3.13) drivers are
+  the same versions as on 6.1, so the userspace libraries stay paired. Booted
+  on a Green from the eMMC by A/B OTA from the 6.1.172 build and validated
+  (about 45 s boot, same platform devices and `/dev` nodes, `performance`
+  governor at 1.8 GHz); the camera pipeline on the NPU measured p50 87.1 ms
+  against 87.75 ms on 6.1. New boot messages, unexplained: RKNPU `-EBUSY: can't
+  request region` and sdhci-dwcmshc `failed to set PD rpm always on`. Not
+  re-measured: HDMI, audio, USB, fresh-flash install, rollback after two
+  failed boots, long soak.
+- The device tree no longer disables the mainline Hantro VPU node, which the
+  6.12 vendor device tree does not have. The pm-domains patch is ported to the
+  6.12 driver, whose power-up path ignored the helpers' results.
+- Kernel config: the squashfs per-CPU decompressor and the pstore no-compression
+  settings use their 6.12 symbol names (`SQUASHFS_COMPILE_DECOMP_MULTI_PERCPU`,
+  `PSTORE_COMPRESS`); the old names were silently dropped.
+- Built against nerves_system_br 1.35.5.
+
 ## 0.1.1
 
 - The kernel's default cpufreq governor is `performance` and the RK809's own

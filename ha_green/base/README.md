@@ -4,9 +4,14 @@ A [Nerves](https://nerves-project.org) system for the Home Assistant Green:
 Rockchip RK3566 (4x Cortex-A55, Mali-G52, 0.8 TOPS NPU), 4 GiB RAM (the
 kernel uses the 3.75 GiB below 4 GiB, MemTotal about 3.58 GiB; see
 [Hardware](#hardware)), eMMC, Gigabit Ethernet, USB, HDMI and a microSD slot.
-It is a base system for Vagus. The kernel is Rockchip's vendor 6.1 kernel
-(`armbian/linux-rockchip` `rk-6.1-rkr7.2`); U-Boot is v2026.04 with Home
-Assistant OS's Green patches.
+It is a base system for Vagus. The kernel is Rockchip's vendor 6.12 kernel
+(`armbian/linux-rockchip` `rk-6.12-rkr1.1`); U-Boot is v2026.04 with Home
+Assistant OS's Green patches. The 6.12 kernel (6.12.81) has been booted on a
+Green from the eMMC and runs the NPU/MPP/RGA camera pipeline; see
+[Kernel 6.12 on hardware](#kernel-612-on-hardware) for what was and was not
+re-measured. The [Hardware](#hardware) table results were measured on the
+vendor 6.1 kernel (`rk-6.1-rkr7.2`, 6.1.172) unless that section says
+otherwise; the NPU, Mali, MPP and RGA driver versions are the same on 6.12.
 
 **Status: run on one Home Assistant Green (4 GiB RAM, 32 GB eMMC), from an SD
 card and installed to the eMMC.** The [Hardware](#hardware) table says what
@@ -283,7 +288,25 @@ path back to stock of its own.
 | CPU frequency | 408-1800 MHz, default governor `performance` (as in Home Assistant OS) | Verified: boots with `performance`, stays at 1800 MHz, other governors selectable. One unit (4 GiB, no display, Core running): idle SoC 32.5-33.8 C (33.1 C under the earlier `schedutil` default, same within the 0.6 C sensor step); 10 minutes of 4-core load held 44.4 C SoC, 37.8 C GPU, at 1800 MHz with no throttling (first passive trip 75 C), back to about 36 C within a minute. Idle power not measured (no power meter). Under `schedutil`: all steps, 1.05 V core at 1.8 GHz |
 | eMMC | HS200 | Verified; the installer sizes the data partition to the whole disk and the first boot formats it (27.2 GiB usable on the 32 GB unit); about 144 MB/s raw read, 79 MB/s synced write (one unit, 256 MiB samples) |
 
-Not exercised: audio playback, and the failed-first-power-up path of the
+### Kernel 6.12 on hardware
+
+6.12.81 booted on a Green from the eMMC by A/B OTA from the 6.1.172 build,
+the firmware validated, and the boot took about 45 s. All platform devices
+bound as on 6.1 and the `/dev` nodes are the same. cpufreq is on the
+`performance` governor at 1.8 GHz. A live camera pipeline (MPP decode, RGA,
+RKNN inference on the NPU, RKNPU 0.9.8) over 3,200 inferences measured p50
+87.1 ms and p95 about 90 ms, against p50 87.75 ms and p95 92.21 ms on 6.1.172.
+
+Two boot messages are new on 6.12 and not yet explained:
+`RKNPU fde40000.npu: error -EBUSY: can't request region` (the driver still
+binds and runs inference) and `sdhci-dwcmshc fe310000.mmc: failed to set PD
+rpm always on, SoC may hang later: -ENODEV`.
+
+Not re-measured on 6.12: HDMI, audio, USB, a fresh-flash install
+(`green-install-emmc`), rollback after two failed boots, and a long soak.
+Every other row of the table above is a 6.1.172 measurement.
+
+Not exercised (on any kernel): audio playback, and the failed-first-power-up path of the
 power-domain patch.
 
 Memory: the device tree reserves all RAM above 4 GiB (256 MiB on a 4 GiB
@@ -340,7 +363,7 @@ OS's Green patches, unmodified ([uboot/patches/README.md](uboot/patches/README.m
 The kernel patch `linux/0001-arm64-dts-rockchip-add-ha-green.patch` adds
 `rk3566-ha-green.dts` (`GPL-2.0+ OR MIT`, Copyright Seeed Co., Ltd.), ported
 from the Green device tree in Home Assistant OS 18.4.
-`linux/0002-soc-rockchip-pm-domains-fail-power-up-without-panic.patch`
+`linux/0002-pmdomain-rockchip-fail-power-up-without-panic.patch`
 makes a power domain that fails its first power-up fail the attaching
 device's probe instead of panicking the kernel.
 The DDR and BL31 blobs are Rockchip's rkbin

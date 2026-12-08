@@ -4,7 +4,7 @@ Date: Fri, 13 Nov 2026 05:03:50 +0000
 Subject: [PATCH 1/2] arm64: dts: rockchip: add Home Assistant Green
 
 Port of the Home Assistant Green (RK3566) board DTS to the Rockchip
-vendor 6.1 kernel. Source: home-assistant/operating-system 18.4 (4a7dab478abc),
+vendor 6.12 kernel. Source: home-assistant/operating-system 18.4 (4a7dab478abc),
 buildroot-external/board/nabucasa/green/patches/linux/ 0001 (Seeed,
 GPL-2.0+ OR MIT) with 0003/0005/0006 folded in.
 
@@ -23,7 +23,6 @@ Binding changes for the vendor tree:
 Additions:
 - GPU, NPU (+IOMMU, bus_npu), MPP service, rkvdec/rkvenc/vdpu/vepu, RGA,
   IEP and JPEG decoder enabled, with their IOMMUs.
-- The mainline hantro vpu node, which shares vdpu's resources, disabled.
 - Watchdog enabled for Erlang heart.
 - ramoops at 0x110000 (vendor rk3568-linux.dtsi layout) without the rest
   of that include (FIQ debugger, PARTUUID bootargs).
@@ -58,17 +57,16 @@ The SPI NOR controller (sfc) is deliberately left disabled: the NOR holds
 the factory boot loader and Linux must not expose it.
 ---
  arch/arm64/boot/dts/rockchip/Makefile         |   1 +
- .../boot/dts/rockchip/rk3566-ha-green.dts     | 815 +++++++++++++++++
- 2 files changed, 816 insertions(+)
- create mode 100644 arch/arm64/boot/dts/rockchip/rk3566-ha-green.dts
+ .../boot/dts/rockchip/rk3566-ha-green.dts     | 807 ++++++++++++++++++
+ 2 files changed, 808 insertions(+)
 
 diff --git a/arch/arm64/boot/dts/rockchip/Makefile b/arch/arm64/boot/dts/rockchip/Makefile
-index 997c4ab..5f72135 100644
+index de613f8..2054d03 100644
 --- a/arch/arm64/boot/dts/rockchip/Makefile
 +++ b/arch/arm64/boot/dts/rockchip/Makefile
-@@ -490,6 +490,7 @@ dtb-$(CONFIG_ARCH_ROCKCHIP) += rk3566-box-X88PRO-npu.dtb
- dtb-$(CONFIG_ARCH_ROCKCHIP) += rk3566-eltay-rm66.dtb
+@@ -523,6 +523,7 @@ dtb-$(CONFIG_ARCH_ROCKCHIP) += rk3566-box-X88PRO-npu.dtb
  dtb-$(CONFIG_ARCH_ROCKCHIP) += rk3566-eltay-rm66-bb-cm4.dtb
+ dtb-$(CONFIG_ARCH_ROCKCHIP) += rk3566-eltay-rm66.dtb
  dtb-$(CONFIG_ARCH_ROCKCHIP) += rk3566-h96max-v56.dtb
 +dtb-$(CONFIG_ARCH_ROCKCHIP) += rk3566-ha-green.dtb
  dtb-$(CONFIG_ARCH_ROCKCHIP) += rk3566-lckfb-tspi.dtb
@@ -76,15 +74,15 @@ index 997c4ab..5f72135 100644
  dtb-$(CONFIG_ARCH_ROCKCHIP) += rk3566-nanopi-r3-rev01.dtb
 diff --git a/arch/arm64/boot/dts/rockchip/rk3566-ha-green.dts b/arch/arm64/boot/dts/rockchip/rk3566-ha-green.dts
 new file mode 100644
-index 0000000..93656e8
+index 0000000..d3cd33a
 --- /dev/null
 +++ b/arch/arm64/boot/dts/rockchip/rk3566-ha-green.dts
-@@ -0,0 +1,815 @@
+@@ -0,0 +1,807 @@
 +// SPDX-License-Identifier: (GPL-2.0+ OR MIT)
 +/*
 + * Copyright (c) 2023 Seeed Co., Ltd.
 + *
-+ * Ported to the Rockchip vendor 6.1 kernel from Home Assistant OS's
++ * Ported to the Rockchip vendor 6.12 kernel from Home Assistant OS's
 + * mainline-binding rk3566-ha-green.dts.
 + */
 +
@@ -881,14 +879,6 @@ index 0000000..93656e8
 +
 +&vop_mmu {
 +	status = "okay";
-+};
-+
-+/*
-+ * The mainline hantro node shares vdpu's registers, IRQ and IOMMU; the
-+ * vendor MPP driver owns the block.
-+ */
-+&vpu {
-+	status = "disabled";
 +};
 +
 +/* Erlang heart arms this through /dev/watchdog0. */

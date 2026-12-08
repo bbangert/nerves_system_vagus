@@ -3,6 +3,21 @@
 Headings are this target's `VERSION`. Git tags are repo-wide and can differ;
 an entry names its repo tag where it does.
 
+## v0.8.0
+
+Repo tag v0.12.0. Linux 7.2.10 → 7.3.8 (7.2 is end of life) and
+nerves_system_br 1.35.5. Base moves to nerves_system_dragon_q6a v0.2.0, which
+booted 7.3.8 on an NVMe board by A/B OTA, but this release is not yet
+hardware-validated.
+
+* `nerves_system_br` 1.35.3 → 1.35.5: Buildroot 2026.08.1 → 2026.08.2,
+  Erlang/OTP 29.1.2 → 29.1.3.
+* Linux 7.2.10 → 7.3.8. Base renames `linux-7.2.defconfig` to
+  `linux-7.3.defconfig`. Kernel config: `CRYPTO_DEV_QCE` is dropped (7.3 marks
+  it `BROKEN`; the ARMv8 crypto drivers already cover AES/SHA), transparent
+  hugepages are off, and the legacy-iptables and CMA requests that never took
+  effect are gone. Details in base's CHANGELOG.
+
 ## v0.7.0
 
 Repo tag v0.8.0. nerves_system_br and toolchain update. No kernel or

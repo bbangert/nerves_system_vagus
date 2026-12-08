@@ -117,7 +117,7 @@ VintageNet.configure("wlan0", %{
 `ieee80211w: 2` (management-frame protection required) is mandatory for
 WPA3 — omit it and the association fails.
 
-Kernel-config note: `linux-7.2.defconfig` sets `CONFIG_IP_ADVANCED_ROUTER`
+Kernel-config note: `linux-7.3.defconfig` sets `CONFIG_IP_ADVANCED_ROUTER`
 + `CONFIG_IP_MULTIPLE_TABLES` for the radio. `vintage_net`'s
 RouteManager hard-requires policy routing — without it every `set_route`
 fails with RTNETLINK "Operation not supported", RouteManager crash-loops,

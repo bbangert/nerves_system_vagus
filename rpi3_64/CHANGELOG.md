@@ -16,7 +16,9 @@ follows:
    releases, and Linux kernel updates. They're also made to fix bugs and add
    features to the build infrastructure.
 
-## Unreleased
+## v0.3.1
+
+Repo tag v0.12.0.
 
 * `nerves_system_br` 1.35.3 → 1.35.5: Buildroot 2026.08.1 → 2026.08.2 and
   Erlang/OTP 29.1.2 → 29.1.3.

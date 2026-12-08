@@ -7,7 +7,7 @@ the USB-A port. The HDMI/DP half of the original patch (RA620 bridge,
 mdss_dp, DP audio DAI) is not carried and is untested on this system;
 the qmpphy DP lane endpoint is omitted with it.
 
-As of v7.2.10 this applies at --fuzz=0 with no offset and the USB3 enable
+As of v7.3.8 this applies at --fuzz=0 with no offset and the USB3 enable
 is not in mainline.
 
 --- a/arch/arm64/boot/dts/qcom/qcs6490-radxa-dragon-q6a.dts
@@ -44,7 +44,7 @@ is not in mainline.
  	leds {
  		compatible = "gpio-leds";
  
-@@ -959,6 +984,50 @@
+@@ -967,6 +992,50 @@
  	status = "okay";
  };
  
