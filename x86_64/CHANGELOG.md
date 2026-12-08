@@ -12,7 +12,9 @@ follows:
    releases, and Linux kernel updates. They're also made to fix bugs and add
    features to the build infrastructure.
 
-## Unreleased
+## v0.1.9
+
+Repo tag v0.12.0.
 
 * `nerves_system_br` 1.34.4 → 1.35.5: Buildroot 2026.05.2 → 2026.08.2 and
   Erlang/OTP 29.0.6 → 29.1.3. `BR2_TOOLCHAIN_EXTERNAL_GCC_15=y` is now stated
