@@ -1,0 +1,170 @@
+iommu/arm-smmu: Add interconnect bandwidth voting support
+
+Carried from Qualcomm's qcom-next snapshot qcom-next-7.3-rc4-20261014,
+commit da8d02ca2933 (author Bibek Kumar Patro <bibek.patro@oss.qualcomm.com>,
+posted to the list, not yet in mainline as of v7.3.8). This system ships
+mainline, which lacks it; the Adreno SMMU on QCS6490 needs the vote that
+0006 adds to the DT, and this is the driver code that takes it.
+
+On some SoCs the SMMU registers require an active interconnect
+bandwidth vote to be accessible. While other clients typically
+satisfy this requirement implicitly, certain corner cases (e.g.
+during sleep/wakeup transitions) can leave the SMMU without a
+vote, causing intermittent register access failures.
+
+Add support for an optional interconnect path to the arm-smmu
+driver and vote for bandwidth while the SMMU is active. The path
+is acquired from DT if present and ignored otherwise.
+
+The bandwidth vote is enabled before accessing SMMU registers
+during probe and runtime resume, and released during runtime
+suspend and on error paths.
+
+Generally, from an architectural perspective, GEM_NOC and DDR are
+expected to have an active vote whenever the adreno_smmu block is
+powered on. In most common use cases, this requirement is implicitly
+satisfied because other GPU-related clients (for example, the GMU
+device) already hold a GEM_NOC vote when adreno_smmu is enabled.
+
+However, there are certain corner cases, such as during sleep/wakeup
+transitions, where the GEM_NOC vote can be removed before adreno_smmu
+is powered down. If adreno_smmu is then accessed while the interconnect
+vote is missing, it can lead to the observed failures. Because of the
+precise ordering involved, this scenario is difficult to reproduce
+consistently.
+(also GDSC is involved in adreno usecases can have an independent vote)
+
+Local note: a failed icc_set_bw() only WARNs and the driver carries on.
+That is deliberate. icc_set_bw() restores the previous request when it
+fails, so the SMMU is left with no vote, which is exactly what unpatched
+7.3.8 does on every access; aborting probe or runtime resume would take
+the GPU's IOMMU, and so the GPU, down over what is otherwise an
+intermittent problem. Only a failure to acquire the path (including
+-EPROBE_DEFER) aborts probe. The code hunks are kept identical to the
+posted patch so this drops out cleanly once it reaches mainline.
+
+Link: https://lore.kernel.org/all/20260526-smmu_interconnect_addition-v2-2-2a6d8ca30d63@oss.qualcomm.com/
+Signed-off-by: Bibek Kumar Patro <bibek.patro@oss.qualcomm.com>
+
+--- a/drivers/iommu/arm/arm-smmu/arm-smmu.c
++++ b/drivers/iommu/arm/arm-smmu/arm-smmu.c
+@@ -53,6 +53,11 @@
+ #define MSI_IOVA_BASE			0x8000000
+ #define MSI_IOVA_LENGTH			0x100000
+ 
++/* Interconnect bandwidth vote values for the SMMU register access path */
++#define ARM_SMMU_ICC_AVG_BW		0
++#define ARM_SMMU_ICC_PEAK_BW_HIGH	1000
++#define ARM_SMMU_ICC_PEAK_BW_LOW	0
++
+ static int force_stage;
+ module_param(force_stage, int, S_IRUGO);
+ MODULE_PARM_DESC(force_stage,
+@@ -86,6 +91,36 @@
+ 	}
+ }
+ 
++static int arm_smmu_icc_get(struct arm_smmu_device *smmu)
++{
++	smmu->icc_path = devm_of_icc_get(smmu->dev, NULL);
++	if (IS_ERR(smmu->icc_path)) {
++		int err = PTR_ERR(smmu->icc_path);
++
++		if (err == -ENODEV) {
++			smmu->icc_path = NULL;
++			return 0;
++		}
++		return dev_err_probe(smmu->dev, err,
++				     "failed to get interconnect path\n");
++	}
++	return 0;
++}
++
++static void arm_smmu_icc_enable(struct arm_smmu_device *smmu)
++{
++	if (smmu->icc_path)
++		WARN_ON(icc_set_bw(smmu->icc_path, ARM_SMMU_ICC_AVG_BW,
++				   ARM_SMMU_ICC_PEAK_BW_HIGH));
++}
++
++static void arm_smmu_icc_disable(struct arm_smmu_device *smmu)
++{
++	if (smmu->icc_path)
++		WARN_ON(icc_set_bw(smmu->icc_path, ARM_SMMU_ICC_AVG_BW,
++				   ARM_SMMU_ICC_PEAK_BW_LOW));
++}
++
+ static void arm_smmu_rpm_use_autosuspend(struct arm_smmu_device *smmu)
+ {
+ 	/*
+@@ -2186,6 +2221,17 @@
+ 	if (err)
+ 		return err;
+ 
++	/*
++	 * Acquire and vote the interconnect path before accessing any SMMU
++	 * registers (including ARM_SMMU_GR0_ID0 in arm_smmu_device_cfg_probe).
++	 */
++	err = arm_smmu_icc_get(smmu);
++	if (err) {
++		clk_bulk_disable_unprepare(smmu->num_clks, smmu->clks);
++		return err;
++	}
++	arm_smmu_icc_enable(smmu);
++
+ 	err = arm_smmu_device_cfg_probe(smmu);
+ 	if (err)
+ 		return err;
+@@ -2268,8 +2314,10 @@
+ 
+ 	if (pm_runtime_enabled(smmu->dev))
+ 		pm_runtime_force_suspend(smmu->dev);
+-	else
++	else {
+ 		clk_bulk_disable(smmu->num_clks, smmu->clks);
++		arm_smmu_icc_disable(smmu);
++	}
+ 
+ 	clk_bulk_unprepare(smmu->num_clks, smmu->clks);
+ }
+@@ -2289,9 +2337,13 @@
+ 	struct arm_smmu_device *smmu = dev_get_drvdata(dev);
+ 	int ret;
+ 
++	arm_smmu_icc_enable(smmu);
++
+ 	ret = clk_bulk_enable(smmu->num_clks, smmu->clks);
+-	if (ret)
++	if (ret) {
++		arm_smmu_icc_disable(smmu);
+ 		return ret;
++	}
+ 
+ 	arm_smmu_device_reset(smmu);
+ 
+@@ -2303,6 +2355,7 @@
+ 	struct arm_smmu_device *smmu = dev_get_drvdata(dev);
+ 
+ 	clk_bulk_disable(smmu->num_clks, smmu->clks);
++	arm_smmu_icc_disable(smmu);
+ 
+ 	return 0;
+ }
+--- a/drivers/iommu/arm/arm-smmu/arm-smmu.h
++++ b/drivers/iommu/arm/arm-smmu/arm-smmu.h
+@@ -15,6 +15,7 @@
+ #include <linux/bits.h>
+ #include <linux/clk.h>
+ #include <linux/device.h>
++#include <linux/interconnect.h>
+ #include <linux/io-64-nonatomic-hi-lo.h>
+ #include <linux/io-pgtable.h>
+ #include <linux/iommu.h>
+@@ -335,6 +336,7 @@
+ 	int				num_clks;
+ 	unsigned int			*irqs;
+ 	struct clk_bulk_data		*clks;
++	struct icc_path			*icc_path;
+ 
+ 	spinlock_t			global_sync_lock;
+ 

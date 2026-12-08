@@ -1,12 +1,11 @@
 # Kernel maintenance
 
-The kernel is Qualcomm's qcom-next integration tree
-([qualcomm-linux/kernel](https://github.com/qualcomm-linux/kernel)),
-pinned by tag in `nerves_defconfig`
-(`BR2_LINUX_KERNEL_CUSTOM_REPO_VERSION`). qcom-next is force-pushed, so
-always pin a `qcom-next-*` snapshot tag, never the branch. The tag to move
-to is the one meta-qcom's `linux-qcom-next` recipe pins: that is the kernel
-Qualcomm's own Yocto BSP builds for QCS6490.
+The kernel is mainline stable from kernel.org, pinned by version in
+`nerves_defconfig` (`BR2_LINUX_KERNEL_CUSTOM_VERSION_VALUE`). Move to the
+newest point release of a maintained series. Qualcomm's qcom-next
+integration tree ([qualcomm-linux/kernel](https://github.com/qualcomm-linux/kernel),
+the `linux-qcom-next` kernel meta-qcom builds) is the fallback: it is
+force-pushed, so pin a `qcom-next-*` snapshot tag there, never the branch.
 
 ## Tracking upstream (do this on every kernel bump)
 
@@ -14,10 +13,14 @@ Qualcomm's own Yocto BSP builds for QCS6490.
    `patch -p1 --fuzz=0`. Regenerate any patch that needs fuzz or an
    offset; drop one only once its change is in the new tree. Today:
    - `0003` (sc7280 qmp-ufs HS-G4 PHY init table) is absent from mainline
-     and qcom-next.
+     (7.3.8) and qcom-next.
    - `0004` (`aspm-no-l1ss` on `&pcie1_port0`) works around the M.2 link
      dropping once L1.1 is allowed. Drop it only after an NVMe proves
      stable with L1.1 on the new tree.
+   - `0005`-`0007` are qcom-next fixes (not yet in mainline 7.3.8): the
+     arm-smmu interconnect vote, the kodiak Adreno SMMU `interconnects`
+     that feeds it, and `dma-coherent` on the Venus node. Drop each once
+     the new tree has it (0005 and 0006 go together).
 2. Resolve `linux-7.3.defconfig` + `linux-hwdebug.config` against the old
    and the new tree and diff the two `.config`s for symbols the new kernel
    turns on by default. Audit each against the `compatible` strings in the
@@ -30,8 +33,8 @@ Qualcomm's own Yocto BSP builds for QCS6490.
    is never empty (other-SoC options, and requests Kconfig legitimately
    overrides), so compare the two: they must match apart from what the
    bump intends. A new entry is a renamed or re-parented symbol, dropped
-   silently (7.3 did this to `CMA_SIZE_MBYTES`, `CRYPTO_DEV_QCOM_RNG` and
-   the legacy iptables symbols; see the CHANGELOG history).
+   silently (7.3 did this to `CRYPTO_DEV_QCOM_RNG`; see the CHANGELOG
+   history).
 4. Decompile the old and new `qcom/qcs6490-thundercomm-rubikpi3.dtb`
    (`dtc -I dtb -O dts`), normalise the phandle numbers, and diff. Every
    difference should trace to an upstream DTS change or a carried patch.
@@ -46,5 +49,11 @@ Qualcomm's own Yocto BSP builds for QCS6490.
 
 ## Pending
 
-The next tag after `qcom-next-7.3-rc4-20261014` (`qcom-next-7.3-rc6-20261023`)
-has not been taken yet; it follows the procedure above.
+The move from `qcom-next-7.3-rc4-20261014` to mainline 7.3.8 has been booted
+(A/B OTA, validated, back on WiFi in under 30 s) but only part of step 5 has
+been re-run on it. Not re-measured: Venus decode, the GPU, DSP/FastRPC
+inference, CDSP thermal cooling and UFS boot. See validation.md for what was
+observed.
+When bumping, check whether mainline has picked up what qcom-next still
+carries for this board (listed in the README's Kernel section), including
+the three patches above that are carried only until it does.

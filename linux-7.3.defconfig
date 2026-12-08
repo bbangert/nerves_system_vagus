@@ -1,10 +1,8 @@
 # Rubik Pi 3 kernel config (Thundercomm Rubik Pi 3, QCS6490)
 #
-# Built against Qualcomm's qcom-next integration tree
-# (github.com/qualcomm-linux/kernel, the linux-qcom-next kernel meta-qcom
-# selects for QCS6490 machines; pinned in nerves_defconfig). Migrated from
-# the v7.2.10 mainline config via olddefconfig; see the "qcom-next (7.3)"
-# section at the end for the symbols that migration changed.
+# Built against mainline stable 7.3.x (pinned in nerves_defconfig). The
+# "7.3 / Rubik Pi 3 bring-up" section at the end holds the symbols the board
+# bring-up added.
 #
 # Derived from mainline arch/arm64/configs/defconfig (v7.1) with:
 #  - non-Qualcomm platform selections removed (ARCH_* and vendor-namespaced
@@ -92,13 +90,11 @@ CONFIG_IOSCHED_BFQ=y
 # CONFIG_COMPAT_BRK is not set
 CONFIG_KSM=y
 CONFIG_MEMORY_FAILURE=y
-# madvise, not never: ERTS never madvises hugepages on arm (otp PR #8702), so
-# BEAM gets zero AnonHugePages under madvise while legitimate madvise callers
-# still get them. Measured 536 MB of a 974 MB BEAM RSS was huge-page padding
-# under always.
-CONFIG_TRANSPARENT_HUGEPAGE=y
-CONFIG_TRANSPARENT_HUGEPAGE_MADVISE=y
-# CONFIG_TRANSPARENT_HUGEPAGE_ALWAYS is not set
+# Since 6.16 ext4 backs files with large folios whenever THP is built, and an
+# mmap store dirties and writes back the whole folio (16 KB-2 MB per byte
+# touched). The sysfs policy doesn't gate that, only this option does. BEAM
+# never got THP on arm anyway (otp PR #8702).
+# CONFIG_TRANSPARENT_HUGEPAGE is not set
 CONFIG_NET=y
 CONFIG_PACKET=y
 CONFIG_UNIX=y
@@ -119,30 +115,18 @@ CONFIG_NETFILTER=y
 CONFIG_BRIDGE_NETFILTER=m
 CONFIG_NF_CONNTRACK=m
 CONFIG_NF_CONNTRACK_EVENTS=y
+# The xt matches below depend on it; the legacy iptables backends that used
+# to select it are gone (nftables-only product).
+CONFIG_NETFILTER_XTABLES=m
+# The xt matches below depend on it; the legacy iptables backends that used
+# to select it are gone (nftables-only product).
+CONFIG_NETFILTER_XTABLES=m
 CONFIG_NETFILTER_XT_MARK=m
-CONFIG_NETFILTER_XT_TARGET_CHECKSUM=m
-# 7.3 gates the legacy x_tables backends behind these; without them every
-# IP_NF_*/IP6_NF_* symbol below silently drops to n.
-CONFIG_NETFILTER_XTABLES_LEGACY=y
-CONFIG_IP_NF_IPTABLES_LEGACY=m
-CONFIG_IP6_NF_IPTABLES_LEGACY=m
 CONFIG_NETFILTER_XT_TARGET_LOG=m
 CONFIG_NETFILTER_XT_MATCH_ADDRTYPE=m
 CONFIG_NETFILTER_XT_MATCH_CONNTRACK=m
 CONFIG_NETFILTER_XT_MATCH_IPVS=m
 CONFIG_IP_VS=m
-CONFIG_IP_NF_IPTABLES=m
-CONFIG_IP_NF_FILTER=m
-CONFIG_IP_NF_TARGET_REJECT=m
-CONFIG_IP_NF_NAT=m
-CONFIG_IP_NF_TARGET_MASQUERADE=m
-CONFIG_IP_NF_MANGLE=m
-CONFIG_IP6_NF_IPTABLES=m
-CONFIG_IP6_NF_FILTER=m
-CONFIG_IP6_NF_TARGET_REJECT=m
-CONFIG_IP6_NF_MANGLE=m
-CONFIG_IP6_NF_NAT=m
-CONFIG_IP6_NF_TARGET_MASQUERADE=m
 CONFIG_BRIDGE=m
 CONFIG_BRIDGE_VLAN_FILTERING=y
 CONFIG_NET_DSA=m
@@ -205,7 +189,6 @@ CONFIG_PCIE_QCOM=y
 CONFIG_PCI_ENDPOINT=y
 CONFIG_PCI_ENDPOINT_CONFIGFS=y
 CONFIG_PCI_EPF_TEST=m
-CONFIG_PCI_PWRCTRL_GENERIC=m
 CONFIG_POWER_SEQUENCING_PCIE_M2=m
 CONFIG_DEVTMPFS=y
 CONFIG_DEVTMPFS_MOUNT=y
@@ -1226,9 +1209,6 @@ CONFIG_HW_RANDOM_QCOM=m
 CONFIG_CRYPTO_DEV_CCREE=m
 CONFIG_CRYPTO_DEV_SA2UL=m
 CONFIG_DMA_RESTRICTED_POOL=y
-CONFIG_CMA=y
-CONFIG_DMA_CMA=y
-CONFIG_CMA_SIZE_MBYTES=32
 CONFIG_PRINTK_TIME=y
 CONFIG_DEBUG_KERNEL=y
 CONFIG_DEBUG_INFO_DWARF_TOOLCHAIN_DEFAULT=y
@@ -1270,7 +1250,7 @@ CONFIG_UDMABUF=y
 CONFIG_QRTR=m
 CONFIG_QCOM_PD_MAPPER=m
 
-# ---- qcom-next (7.3) / Rubik Pi 3 bring-up ----
+# ---- 7.3 / Rubik Pi 3 bring-up ----
 # Renesas uPD720201 xHCI (1912:0014) on PCIe0: the two USB3 Type-A ports and
 # the AX88179B GbE sit behind it. It has no ROM, so without this driver the
 # generic xhci-pci claims it, times out (~25 s) and the ports stay dead. The
@@ -1330,10 +1310,11 @@ CONFIG_USB_NET_AX88179_178A=m
 # dropped here cost about 1.45 MB of resident kernel memory together, and
 # no devicetree node on this board binds any of them (the QCS6490 uses
 # PINCTRL_SC7280 and the sc7280 LPASS LPI driver, which stay on). The
-# remaining symbols are other 7.2 default-on options for hardware this
+# remaining symbols are other 7.2/7.3 default-on options for hardware this
 # SoC lacks: an IPQ clock controller, two X1P42100 clock modules, a
-# Cadence USB PCI glue module, errata for Cortex-A725 and HiSilicon HIP09
-# cores (this SoC is Cortex-A78/A55), and an Alibaba NIC vendor gate.
+# Cadence USB PCI glue module, errata for Cortex-A715/A720/A725 and
+# HiSilicon HIP09 cores (this SoC is Cortex-A78/A55), and an Alibaba NIC
+# vendor gate.
 # CONFIG_PINCTRL_GLYMUR is not set
 # CONFIG_PINCTRL_HAWI is not set
 # CONFIG_PINCTRL_IPQ5018 is not set
@@ -1386,6 +1367,7 @@ CONFIG_USB_NET_AX88179_178A=m
 # CONFIG_CLK_X1P42100_CAMCC is not set
 # CONFIG_CLK_X1P42100_VIDEOCC is not set
 # CONFIG_USB_CDNSP_PCI is not set
+# CONFIG_ARM64_ERRATUM_2738461 is not set
 # CONFIG_ARM64_ERRATUM_3821522 is not set
 # CONFIG_HISILICON_ERRATUM_162100125 is not set
 # CONFIG_NET_VENDOR_ALIBABA is not set
