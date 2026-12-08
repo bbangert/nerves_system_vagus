@@ -3,6 +3,14 @@
 Headings are this target's `VERSION`. Git tags are repo-wide and can differ;
 an entry names its repo tag where it does.
 
+## v0.1.2
+
+Repo tag v0.12.0. Moves base to nerves_system_recomputer_rk3576 v0.1.2 and
+builds against nerves_system_br 1.35.5 (Buildroot 2026.08.2, Erlang/OTP
+29.1.3). The vendor kernel stays on 6.1.172 at a newer `rk-6.1-rkr7.2` tip,
+which keeps the `vdd_gpu_s0` rail always on so an idle GPU is no longer
+powered down. `base/CHANGELOG.md` has the details.
+
 ## v0.1.1
 
 Moves base to nerves_system_recomputer_rk3576 v0.1.1. When the RK1820 card
