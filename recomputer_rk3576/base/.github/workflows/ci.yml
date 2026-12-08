@@ -59,7 +59,7 @@ jobs:
 
       - run: scripts/test-rk1820-load.sh
 
-      - run: scripts/check-rkep-patch.sh
+      - run: scripts/check-rkep-locking.sh
 
   build:
     # Full Buildroot builds are slow, so only on tags or a manual run.

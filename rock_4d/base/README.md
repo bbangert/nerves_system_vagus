@@ -47,7 +47,26 @@ to be touched again. About 14.4 MiB of the NOR stays free.
 
 Rows marked *(upstream)* come from the v0.1.x SD-boot release and were not
 re-tested after the move to UFS. Everything else was measured on a ROCK 4D
-with this fork's UFS boot chain on 2026-11-08.
+with this fork's UFS boot chain on 2026-11-08, on the vendor 6.1 kernel
+(`rk-6.1-rkr7.2`). The 6.12 kernel was booted on this board (a 6.12 trial
+build, whose device tree and kernel are identical to what this branch builds;
+the branch itself was not re-flashed) from UFS via A/B OTA; the table has not
+been re-measured on it. Its NPU (RKNPU 0.9.8), Mali kbase (g29p1), MPP and RGA
+(1.3.13) driver versions are the same as on 6.1, so the userspace libraries
+stay paired.
+
+6.12 trial observations (2026-12-08): Home Assistant and Matter up; aic8800
+WiFi/BT firmware loads; every platform device bound on 6.1 is bound on 6.12;
+cpufreq 408-2016 / 408-2208 MHz. One gain: the 6.12 SoC dtsi tags the GPU
+OPPs with `opp-supported-hw`, so Mali has devfreq (`simple_ondemand`, 300-900
+MHz); on 6.1 it had none ("no supported OPPs"). A video/NPU pipeline
+benchmark (MPP H.264 decode, RGA, YOLOv9-s INT8 on the built-in NPU, 9-16
+cameras, 120 s per case) matches the reComputer RK3576's 6.12 numbers within
+about 1%, e.g. full-frame 9 cameras: p50 53.7 ms, 44.9 passes/s, 0 missed;
+there is no 6.1 reference on this board. The PCIe link fails with nothing
+attached, as on 6.1. Not re-measured on 6.12: HDMI above 1080p and HDMI
+audio, the ES8388 analog codec, USB3/Type-C DP, fans under load, WPA3, video
+encode, a fresh-flash UFS image, rollback, long soak.
 
 | Feature | Status | Notes |
 | --- | --- | --- |
@@ -191,10 +210,10 @@ LBA 2-5); the backup GPT sits at the end of the module.
 ## Kernel
 
 The kernel source is [armbian/linux-rockchip](https://github.com/armbian/linux-rockchip)
-branch `rk-6.1-rkr7.2` (6.1.172; Rockchip BSP 6.1 + upstream-stable merges + Armbian
+branch `rk-6.12-rkr1.1` (6.12.81; Rockchip BSP 6.12 + upstream-stable merges + Armbian
 fixes), pinned by commit SHA in `nerves_defconfig` and fetched by Buildroot
 as a GitHub archive. Radxa's ROCK 4D device tree (`rk3576-rock-4d-spi`)
-is already in this tree. There are two board patches. `linux/0001`
+is already in this tree. There are three board patches. `linux/0001`
 does two things: it enables the watchdog node (shipped disabled;
 `nerves_heart` requires `/dev/watchdog0`) and re-points the `mmc0` alias
 at the SD card. Only the watchdog half matters for UFS boot; the alias
@@ -202,13 +221,23 @@ half dates from SD boot (it made the SD card `/dev/mmcblk0`) and is
 harmless here, as nothing uses the SD card. `linux/0002` sets the HDMI
 DDC SDA falling delay (`rockchip,sda-falling-delay-ns = <360>`, as on
 Rockchip's RK3576 EVB). Without it, EDID reads corrupt and only fallback
-modes up to 1080p are offered.
+modes up to 1080p are offered. `linux/0003` adds the PoE+ HAT fan and
+grades both fans in steps (see the hardware table).
 
 The configuration is the in-tree `rockchip_linux_defconfig` plus two
-fragments: `linux/rk3576.config` (Mali Bifrost; rkr7.2 no longer enables it in the defconfig) and `linux/nerves.config`
+fragments: `linux/rk3576.config` (Mali Bifrost; the vendor defconfig does not enable it) and `linux/nerves.config`
 (Nerves requirements and board deltas, documented inline). One board
 delta worth knowing about: `CONFIG_REALTEK_PHY` for the RTL8211F, which
 the vendor defconfig lacks.
+
+Expected 6.12 boot-log errors, none a fault: `optee` "api uid mismatch" (the
+loader carries no OP-TEE, only BL31); `mpp_rkvenc2` "failed to init opp info"
+(the SoC dtsi gives the encoder no OPP table, so it runs at its fixed clock);
+`rockchip-dmc` "failed to add opp table" (the SoC DMC table lacks
+`rockchip,supported-hw`, so DDR stays at the loader's rate, as on 6.1);
+`rockchip-cpufreq` "failed to get cpu0 clk" (a probe deferral; it binds once
+the SCMI clocks are up); `rk-pcie` "PCIe Link Fail" and "failed to initialize
+host" with nothing on the FPC connector (6.1 fails the link the same way).
 
 Mainline support for the ROCK 4D is improving: the dts landed in 6.15,
 ethernet/PCIe/USB/HDMI-audio/UFS were complete around 6.17, and mainline

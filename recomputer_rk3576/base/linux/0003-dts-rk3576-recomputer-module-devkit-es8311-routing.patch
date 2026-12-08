@@ -1,0 +1,28 @@
+From: Ben Bangert <ben@groovie.org>
+Subject: [PATCH] dts: rk3576-recomputer-module-devkit: es8311 routes for the mainline codec
+
+6.12 replaces Rockchip's es8311 codec driver with the mainline one, whose
+pins are "OUT" and "MIC1" rather than "DIFFERENTIAL OUT" and "AMIC". The
+old names fail every route and the rk-multicodecs card does not register
+("Failed to register card: -19").
+
+--- a/arch/arm64/boot/dts/rockchip/rk3576-recomputer-rk3576-module-devkit.dts
++++ b/arch/arm64/boot/dts/rockchip/rk3576-recomputer-rk3576-module-devkit.dts
+@@ -104,12 +104,11 @@
+ 		rockchip,mclk-fs = <256>;
+ 		rockchip,cpu = <&sai1>;
+ 		rockchip,codec = <&es8311>;
+-        rockchip,audio-routing =
+-            /* Playback path - Headphone from differential output */
+-            "Headphone", "DIFFERENTIAL OUT",
+-            /* Capture path - Analog microphone */
+-            "AMIC", "Main Mic",
+-            "AMIC", "Headset Mic";
++		/* Pin names of the mainline es8311 codec driver 6.12 ships. */
++		rockchip,audio-routing =
++			"Headphone", "OUT",
++			"MIC1", "Main Mic",
++			"MIC1", "Headset Mic";
+ 		pinctrl-names = "default";
+ 		pinctrl-0 = <&hp_det &hp_con>;
+ 	};

@@ -6,7 +6,7 @@
 # g29p1 blob from the `libmali-next` branch of JeffyCN/mirrors (Rockchip's
 # public libmali distribution), pinned by commit, and installs it with
 # EGL/GLESv2/GBM symlinks against soname libmali.so.1, headers, and
-# pkgconfig. g29p1 matches the rkr7.2 in-kernel kbase DDK string exactly. The
+# pkgconfig. g29p1 matches the in-kernel kbase DDK string exactly. The
 # `-gles` file is the only GLES+GBM variant published for g29p1 (no `-gbm`
 # suffix variants exist on that branch). Pairs with the in-kernel Mali
 # Bifrost kmod (/dev/mali0).

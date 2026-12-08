@@ -3,6 +3,13 @@
 Headings are this target's `VERSION`. Git tags are repo-wide and can differ;
 an entry names its repo tag where it does.
 
+## v0.2.0
+
+Moves base to nerves_system_rock_4d v0.3.0: the vendor kernel goes from
+6.1.172 to 6.12.81 (`armbian/linux-rockchip` `rk-6.12-rkr1.1`). The NPU, Mali, MPP and RGA
+driver versions are unchanged.
+`base/CHANGELOG.md` has the details and what was verified on a board.
+
 ## v0.1.3
 
 Repo tag v0.12.0. Moves base to nerves_system_rock_4d v0.2.6 and builds

@@ -1,0 +1,21 @@
+From: Ben Bangert <ben@groovie.org>
+Subject: [PATCH] dts: rk3576-recomputer-module-devkit: drop RTC wakeup-source
+
+With wakeup-source the i2c core attaches the PCF85063's IRQ as its wake
+IRQ, then rtc-pcf85063 attaches it again and dev_pm_attach_wake_irq()
+WARNs ("wake irq already initialized"), tainting the kernel at every
+boot. The driver enables wakeup on the alarm IRQ by itself.
+
+--- a/arch/arm64/boot/dts/rockchip/rk3576-recomputer-rk3576-module-devkit.dts
++++ b/arch/arm64/boot/dts/rockchip/rk3576-recomputer-rk3576-module-devkit.dts
+@@ -600,3 +600,10 @@
+ &vdd_gpu_s0 {
+ 	regulator-always-on;
+ };
++
++/* rtc-pcf85063 makes its alarm IRQ the wake IRQ itself; with wakeup-source the
++ * i2c core attaches it first and the driver's second attach WARNs.
++ */
++&pcf85063 {
++	/delete-property/ wakeup-source;
++};

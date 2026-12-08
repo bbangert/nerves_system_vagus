@@ -1,5 +1,34 @@
 # Changelog
 
+## v0.3.0
+
+- Kernel moved from the vendor 6.1 line (`rk-6.1-rkr7.2`, 6.1.172) to the
+  vendor 6.12 line (`armbian/linux-rockchip` `rk-6.12-rkr1.1`, 6.12.81). The
+  RKNPU (0.9.8), Mali kbase (g29p1), MPP and RGA (1.3.13) drivers are the same
+  versions as on 6.1, so libmali and librknnrt stay paired. The results in
+  the README hardware table were measured on 6.1.
+- A 6.12 trial build (same kernel and device tree as this branch; the branch
+  itself was not re-flashed) booted from UFS via A/B OTA and was validated
+  on the board: Home Assistant, Matter and aic8800 WiFi/BT firmware work,
+  every platform device bound on 6.1 is bound, cpufreq spans 408-2016 /
+  408-2208 MHz. The video/NPU benchmark matches the reComputer RK3576's 6.12
+  numbers within about 1%; there is no 6.1 reference on this board. Not
+  re-measured on 6.12: HDMI above 1080p and HDMI audio, ES8388, USB3/Type-C
+  DP, fans under load, WPA3, video encode, fresh-flash UFS image, rollback,
+  long soak. Mali now gets devfreq (`simple_ondemand`, 300-900 MHz): the
+  6.12 SoC dtsi tags its GPU OPPs with `opp-supported-hw`, where 6.1 rejected them all. Expected 6.12 boot-log errors: OP-TEE "api
+  uid mismatch" (no BL32 in the loader), video encoder and DMC "failed to
+  add opp table" (no usable OPP table in the SoC dtsi), PCIe "failed to
+  initialize host" with no device fitted, all failing on 6.1 as well; and
+  "failed to get cpu0 clk", a cpufreq probe deferral until SCMI is up.
+- The board device-tree patches apply unchanged apart from line offsets
+  (rewritten). The only device-tree difference from 6.1 is the USB3/DP PHY
+  (`usbdp`), whose separate USB and DP sub-nodes became one multi-lane PHY.
+- Kernel config: `SQUASHFS_DECOMP_MULTI_PERCPU` is now
+  `SQUASHFS_COMPILE_DECOMP_MULTI_PERCPU`; the old name was silently dropped and
+  squashfs would have fallen back to a single decompressor. `ROCKCHIP_RKNPU3`
+  (the RK3572 NPU driver, on in the 6.12 vendor defconfig) is disabled.
+
 ## v0.2.6
 
 - nerves_system_br 1.35.3 -> 1.35.5 (Buildroot 2026.08.1 -> 2026.08.2,

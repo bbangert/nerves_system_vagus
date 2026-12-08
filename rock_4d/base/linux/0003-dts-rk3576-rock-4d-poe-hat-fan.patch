@@ -100,7 +100,7 @@ not touch the passive CPU/GPU maps on the 85 degC trip.
  		};
  	};
  };
-@@ -597,6 +644,11 @@
+@@ -590,6 +637,11 @@
  	status = "okay";
  };
  
