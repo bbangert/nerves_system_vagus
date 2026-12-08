@@ -3,6 +3,16 @@
 Headings are this target's `VERSION`. Git tags are repo-wide and can differ;
 an entry names its repo tag where it does.
 
+## v0.2.0
+
+Moves base to nerves_system_recomputer_rk3576 v0.2.0: the
+vendor kernel goes from 6.1.172 to 6.12.81 (`armbian/linux-rockchip`
+`rk-6.12-rkr1.1`), with board patches `linux/0002`-`0004` for the GPU OPP
+table, the ES8311 codec routes and the RTC wake IRQ, and the `pcie-rkep`
+patch dropped because 6.12 carries the fix. The NPU, Mali, MPP and RGA driver
+versions are unchanged. `base/CHANGELOG.md` has the details and what was
+verified on a board.
+
 ## v0.1.2
 
 Repo tag v0.12.0. Moves base to nerves_system_recomputer_rk3576 v0.1.2 and
