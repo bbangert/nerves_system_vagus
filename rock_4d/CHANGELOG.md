@@ -3,6 +3,13 @@
 Headings are this target's `VERSION`. Git tags are repo-wide and can differ;
 an entry names its repo tag where it does.
 
+## v0.1.3
+
+Repo tag v0.12.0. Moves base to nerves_system_rock_4d v0.2.6 and builds
+against nerves_system_br 1.35.5 (Buildroot 2026.08.2, Erlang/OTP 29.1.3).
+The vendor kernel stays on 6.1.172 at a newer `rk-6.1-rkr7.2` tip; the
+resolved config is unchanged. `base/CHANGELOG.md` has the details.
+
 ## v0.1.2
 
 Repo tag v0.10.3. Moves base to nerves_system_rock_4d v0.2.5: the board
