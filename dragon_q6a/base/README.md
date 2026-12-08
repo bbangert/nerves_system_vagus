@@ -58,10 +58,20 @@ Two differences from U-Boot-based Nerves systems:
 
 ## Hardware support
 
-All proofs were taken on the nerves_system_br 1.34.4 / toolchain 15.3.0
-line, while this system was the `dragon_q6a` target of nerves_system_vagus
-(the 1.35.3 / 15.3.1 move is build-proof only until re-gated); the evidence
-for every row is in [docs/validation.md](docs/validation.md).
+Rows are proven on the nerves_system_br 1.34.4 / toolchain 15.3.0 line with
+Linux 7.2.10 or earlier unless noted, while this system was the `dragon_q6a`
+target of nerves_system_vagus. The current nerves_system_br 1.35.5 /
+toolchain 15.3.1 / Linux 7.3.8 line has been booted: 7.3.8 booted on a Q6A
+from NVMe by A/B OTA from 7.2.10 and validated; an explicit revert to the
+7.2.10 slot and back to 7.3.8 both worked (about 50 s each). The only
+platform device that lost its driver is `1dfa000.crypto` (qcrypto/QCE,
+dropped on purpose); the adsp and cdsp remoteprocs run. An NPU benchmark on
+the same day (yolo26s-qdq, ONNX Runtime QNN EP on the HTP/cDSP, software
+decode, 2 feeds) measured p50 41.8-42.7 ms on 7.3.8 against 42.7-43.2 ms on
+7.2.10, with no kernel messages under load on either. Not re-measured on
+7.3.8: hardware video decode (venus/iris), the GPU, WiFi association and the
+UFS-boot variant. Evidence for every row is in
+[docs/validation.md](docs/validation.md).
 
 | Feature | Status | Notes |
 | --- | --- | --- |
@@ -108,7 +118,7 @@ is not on Hex; depend on this repository):
 
 # in deps():
 {:nerves_system_dragon_q6a,
- github: "bbangert/nerves_system_dragon_q6a", tag: "v0.1.0",
+ github: "bbangert/nerves_system_dragon_q6a", tag: "v0.2.0",
  runtime: false, targets: :dragon_q6a}
 ```
 
@@ -193,16 +203,16 @@ the same byte offsets with a 4096-byte-sector GPT):
 
 ## Kernel
 
-Mainline Linux **7.2.10** (`BR2_LINUX_KERNEL_CUSTOM_VERSION_VALUE`) with the
+Mainline Linux **7.3.8** (`BR2_LINUX_KERNEL_CUSTOM_VERSION_VALUE`) with the
 in-tree `qcom/qcs6490-radxa-dragon-q6a` devicetree. The configuration is
-`linux-7.2.defconfig` plus the `linux-hwdebug.config` fragment
+`linux-7.3.defconfig` plus the `linux-hwdebug.config` fragment
 (hardware-debug device classes). Notable settings: `QCOM_FASTRPC` built in,
 `CFG80211_REQUIRE_SIGNED_REGDB` (so `wireless-regdb` is mandatory),
 policy routing for `vintage_net`, `VIDEO_QCOM_IRIS` off so Venus keeps the
 codec, and a 60 s deferred-probe timeout so the GPU SMMU outlasts the
 gpucc module load.
 
-Board patches in `patches/linux/`, none of which is in mainline v7.2.10:
+Board patches in `patches/linux/`, none of which is in mainline v7.3.8:
 
 - `0001`: USB3. Enables the SuperSpeed controller and the USB-A SS lanes
   (a USB-only trim of Armbian's USB3/HDMI patch).
@@ -219,8 +229,7 @@ names; without it `qcom,adreno-635.0` never matches and msm never
 autoloads. `/etc/modprobe.d/msm.conf` sets `separate_gpu_kms=1` because the
 DTS leaves mdss disabled.
 
-A move to 7.2.15 is pending. Kernel bumps follow
-[docs/kernel-maintenance.md](docs/kernel-maintenance.md).
+Kernel bumps follow [docs/kernel-maintenance.md](docs/kernel-maintenance.md).
 
 ## Hardware reference
 
