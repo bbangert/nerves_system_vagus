@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.1.2
+
+- nerves_system_br 1.35.3 -> 1.35.5 (Buildroot 2026.08.1 -> 2026.08.2,
+  Erlang/OTP 29.1.3, fwup 1.17.2). CI and `.tool-versions` use the matching
+  host OTP 29.1.3.
+- Kernel: `armbian/linux-rockchip` `rk-6.1-rkr7.2` moves from 85855096 to
+  a0e08036 (still 6.1.172; 14 commits). The newest, "keep vdd_gpu_s0 always on", adds
+  `regulator-always-on` to the SOM device tree the module-devkit includes, so
+  the GPU rail is no longer dropped when idle (a late GPU attach after the
+  drop panicked in the power-domain handshake). `linux/0001` and `0002` and
+  the resolved kernel config are unchanged.
+
 ## 0.1.1
 
 - `pcie-rkep` now loads at boot when the RK1820 card (`1d87:182a`) is
