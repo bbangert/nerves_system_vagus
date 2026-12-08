@@ -20,7 +20,7 @@ Headers (`include/`) and pkgconfig (`pkgconfig/`) are committed.
 
 ## DDK version note
 
-The kernel's Mali kmod (kbase, rkr7.2) and this userspace both report DDK
+The kernel's Mali kmod (kbase) and this userspace both report DDK
 `g29p1-12eac0`, so they are matched. `kmscube` remains the smoke test.
 
 ## Display notes for EGL/GBM UI stacks
