@@ -58,9 +58,11 @@ reflash over EDL.
 
 ## Hardware support
 
-All proofs were taken on the nerves_system_br 1.34.4 / toolchain 15.3.0
-line (the 1.35.3 / 15.3.1 move is build-proof only until re-gated); the
-evidence for every row, with dates, is in [docs/validation.md](docs/validation.md).
+Unless a row says otherwise, its proof was taken on the nerves_system_br
+1.34.4 / toolchain 15.3.0 line with the qcom-next kernel (a pre-7.3.8
+snapshot). The current kernel is mainline 7.3.8, which has been booted but
+only partly re-measured: see [Kernel](#kernel). The evidence for every row,
+with dates, is in [docs/validation.md](docs/validation.md).
 
 | Feature | Status | Notes |
 | --- | --- | --- |
@@ -110,7 +112,7 @@ package is not on Hex; depend on this repository):
 
 # in deps():
 {:nerves_system_rubik_pi3,
- github: "bbangert/nerves_system_rubik_pi3", tag: "v0.1.1",
+ github: "bbangert/nerves_system_rubik_pi3", tag: "v0.2.0",
  runtime: false, targets: :rubik_pi3}
 ```
 
@@ -218,20 +220,56 @@ application data.
 
 ## Kernel
 
-The kernel is Qualcomm's qcom-next integration tree,
-[qualcomm-linux/kernel](https://github.com/qualcomm-linux/kernel) tag
-`qcom-next-7.3-rc4-20261014` (7.3.0-rc4), fetched by git and pinned by
-tag because qcom-next is force-pushed. It is the tag meta-qcom's
-`linux-qcom-next` recipe pins for QCS6490. Over mainline 7.2.10 it adds
-the `gunyah-wdt` watchdog driver and a newer rubikpi3 DTS (USB-C role
-switch and EUD routing, swapped QMP PHY supplies, PCIe port reset GPIOs).
-On a mainline 7.2.10 build, Ethernet, USB3, the watchdog and the GPU
-failed; on qcom-next they work. The device tree is the in-tree
-`qcom/qcs6490-thundercomm-rubikpi3`.
+The kernel is mainline stable Linux 7.3.8 from kernel.org. The device
+tree is the in-tree `qcom/qcs6490-thundercomm-rubikpi3`.
+
+The board was brought up on Qualcomm's qcom-next integration tree
+([qualcomm-linux/kernel](https://github.com/qualcomm-linux/kernel) tag
+`qcom-next-7.3-rc4-20261014`) and most hardware proofs in
+[docs/validation.md](docs/validation.md) were taken on it. The `gunyah_wdt`
+watchdog driver is not a qcom-next feature: `drivers/watchdog/gunyah_wdt.c`
+is in mainline 7.2.10 and 7.3.8, and `GUNYAH_WATCHDOG=y` in
+`linux-7.3.defconfig` builds it. The 7.2.10 builds had no `/dev/watchdog0`
+because that option was off, along with `USB_XHCI_PCI_RENESAS`,
+`DRM_LONTIUM_LT9611` and a deferred-probe timeout that broke Ethernet, USB3
+and the GPU. The PCIe Root Port `reset-gpios` are in the in-tree rubikpi3
+DTS, and neither tree's DTS changes the QMP PHY supplies.
+
+Mainline 7.3.8 booted on a RUBIK Pi 3 by A/B OTA and validated; the board
+was back on WiFi in under 30 s. No platform device that was bound lost its
+driver, except `88e0000.eud` (the EUD debug hub, gone on purpose) and
+`7c8000.crypto`, which no longer binds `qcom-ice` (the UFS inline crypto
+engine; nothing uses it today). Three boot errors seen on qcom-next are
+gone: the EUD probe failure, the msm-dp-display `invalid resource` error and
+the qcomtee service failures. Not re-measured on mainline: Venus video
+decode, the Adreno GPU, DSP/FastRPC inference, CDSP thermal cooling
+(mainline lacks qcom-next's cooling patch) and UFS boot.
+
+What qcom-next carries for this board that 7.3.8 lacks (only the Venus and
+Adreno SMMU items are shipped, as local patches 0005-0007 below; they build
+but have not run on hardware yet):
+
+- EUD on the USB-C High-Speed path (debug only). Mainline keeps EUD
+  disabled and wires the connector straight to the DWC3, which is the
+  usual Type-C role-switch path.
+- `dma-coherent` on the Venus node. Qualcomm saw corrupted input and
+  output on higher-resolution clips without it (sent to stable). Carried
+  as patch 0007.
+- An interconnect vote for the Adreno SMMU and the arm-smmu code that
+  takes it. Without it Qualcomm saw intermittent GPU SMMU probe and
+  runtime failures on this SoC. Carried as patches 0005 and 0006.
+- CDSP thermal mitigation: a QMI TMD cooling device throttles the CDSP
+  at 100 °C. Mainline only has the 110 °C critical trip.
+- ICE clock scaling for UFS (OPP tables), `qcom,nsessions = <5>` on one
+  ADSP fastrpc context bank (mainline gives it one session), and PMIC BCL
+  and GP M/N clock nodes whose drivers this config doesn't build.
+- A revert of upstream f5cd8a929c82. Mainline removes the Root Port's own
+  MSI/MSI-X capabilities, so AER/PME use INTx; Qualcomm reverts that
+  because INTx AER flooded their console with correctable errors.
 
 The configuration is `linux-7.3.defconfig` plus one fragment,
 `linux-hwdebug.config` (USB serial, hidraw, usbmon, USB/IP host, USB-CAN
-and the kernel NFS server, for hardware-debug tooling). Two patches:
+and the kernel NFS server, for hardware-debug tooling). Five patches:
 
 - `0003-phy-qcom-qmp-ufs-hs-g4-init-sc7280.patch`: the SoC-generic sc7280
   HS-G4 UFS PHY init table, from Radxa's kernel tree. Not in mainline or
@@ -244,15 +282,28 @@ and the kernel NFS server, for hardware-debug tooling). Two patches:
   Clock PM are fine, L1.1 breaks it, and forcing the endpoint refclk on
   (Thundercomm's downstream `qcom,refclk-always-on`) didn't help. NVMe is
   a module, so a slow or failing SSD never delays the root mount.
+- `0005-iommu-arm-smmu-add-interconnect-bandwidth-voting.patch` and
+  `0006-arm64-dts-qcom-kodiak-add-adreno-smmu-interconnect.patch`: the
+  arm-smmu code that votes an interconnect path while the SMMU is active,
+  and the GEM_NOC path on the Adreno SMMU node that gives it something to
+  vote. From qcom-next (posted to the list, not in mainline 7.3.8). A failed
+  bandwidth vote only warns, as upstream does: it leaves the SMMU no worse
+  than unpatched mainline, and aborting would take the GPU's IOMMU down.
+- `0007-arm64-dts-qcom-sc7280-venus-dma-coherent.patch`: `dma-coherent` on
+  the Venus node, from qcom-next (posted to the list, marked for stable).
 
-The `arm-smmu ... iova=0x40100000 cbfrsynra=0x1c80` fault that sometimes
-follows NVMe probe comes from the Root Port's own AER/PME MSI (SID 0x1c80
-is RID 0). qcom-next keeps that MSI enabled as a workaround (it reverts
-upstream f5cd8a929c82). It is harmless to the NVMe, but Root Port AER/PME
-interrupts are lost.
+0005-0007 were compile-checked on 7.3.8 (arm-smmu objects, and the DTB shows
+`dma-coherent` on Venus and `interconnects` on the Adreno SMMU) but have
+not run on hardware.
 
-The next qcom-next tag (`qcom-next-7.3-rc6-20261023`) has not been taken
-yet. Every kernel bump follows
+On qcom-next, an `arm-smmu ... iova=0x40100000 cbfrsynra=0x1c80` fault
+sometimes followed NVMe probe. It came from the Root Port's own AER/PME
+MSI (SID 0x1c80 is RID 0), which the revert above keeps enabled; Root
+Port AER/PME interrupts were lost. Mainline has no Root Port MSI, so
+that fault should not occur; whether INTx AER is quiet on this board is
+not yet known.
+
+Every kernel bump follows
 [docs/kernel-maintenance.md](docs/kernel-maintenance.md).
 
 ## Hardware reference

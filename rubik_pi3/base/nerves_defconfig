@@ -29,22 +29,18 @@ BR2_ROOTFS_OVERLAY="${BR2_EXTERNAL_NERVES_PATH}/board/nerves-common/rootfs_overl
 BR2_ROOTFS_POST_BUILD_SCRIPT="${NERVES_DEFCONFIG_DIR}/post-build.sh ${BR2_EXTERNAL_NERVES_PATH}/board/nerves-common/post-build.sh"
 BR2_ROOTFS_POST_IMAGE_SCRIPT="${NERVES_DEFCONFIG_DIR}/post-createfs.sh"
 BR2_LINUX_KERNEL=y
-# Qualcomm's qcom-next integration tree, at the snapshot tag meta-qcom's
-# linux-qcom-next recipe pins (SRCREV 1a0586064ee1) -- the kernel Qualcomm's
-# Yocto BSP builds for QCS6490. Over v7.2.10 it carries the gunyah-wdt
-# watchdog driver and newer rubikpi3 DTS (USB-C role switch/EUD routing,
-# QMP PHY supply fix, PCIe port reset GPIOs). qcom-next is force-pushed;
-# pin the tag, never the branch.
-BR2_LINUX_KERNEL_CUSTOM_GIT=y
-BR2_LINUX_KERNEL_CUSTOM_REPO_URL="https://github.com/qualcomm-linux/kernel.git"
-BR2_LINUX_KERNEL_CUSTOM_REPO_VERSION="qcom-next-7.3-rc4-20261014"
+# Mainline stable rather than Qualcomm's qcom-next tree; what qcom-next
+# carries over it for this board is listed in the README's Kernel section.
+BR2_LINUX_KERNEL_CUSTOM_VERSION=y
+BR2_LINUX_KERNEL_CUSTOM_VERSION_VALUE="7.3.8"
 BR2_LINUX_KERNEL_USE_CUSTOM_CONFIG=y
 BR2_LINUX_KERNEL_CUSTOM_CONFIG_FILE="${NERVES_DEFCONFIG_DIR}/linux-7.3.defconfig"
 BR2_LINUX_KERNEL_CONFIG_FRAGMENT_FILES="${NERVES_DEFCONFIG_DIR}/linux-hwdebug.config"
-# USB3 and UFS are already enabled in the in-tree rubikpi3 DTS. Two patches
-# remain, both absent from mainline and from the qcom-next tag above:
-# 0003 is the SoC-generic sc7280 HS-G4 UFS PHY init table; 0004 sets
-# aspm-no-l1ss on the M.2 port, whose link drops once L1.1 is allowed.
+# USB3 and UFS are already enabled in the in-tree rubikpi3 DTS. 0003 is the
+# SoC-generic sc7280 HS-G4 UFS PHY init table and 0004 sets aspm-no-l1ss on
+# the M.2 port, whose link drops once L1.1 is allowed; neither is in mainline
+# or qcom-next. 0005-0007 are qcom-next fixes mainline 7.3.8 lacks (Adreno
+# SMMU interconnect vote, Venus dma-coherent).
 BR2_LINUX_KERNEL_PATCH="${NERVES_DEFCONFIG_DIR}/patches/linux"
 # No BR2_LINUX_KERNEL_XZ: GRUB's arm64 `linux` loader boots the kernel via
 # its EFI stub, which requires the plain uncompressed Image. The kernel (and

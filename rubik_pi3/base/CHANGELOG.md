@@ -1,5 +1,56 @@
 # Changelog
 
+## v0.2.0
+
+* **Kernel: Qualcomm qcom-next `qcom-next-7.3-rc4-20261014` → mainline
+  stable 7.3.8** (kernel.org tarball). Booted on a RUBIK Pi 3 by A/B OTA and
+  validated (back on WiFi in under 30 s). No bound platform device lost its
+  driver except `88e0000.eud` (gone on purpose) and `7c8000.crypto`, which
+  no longer binds `qcom-ice` (UFS inline crypto; unused). The EUD probe
+  failure, msm-dp-display `invalid resource` and qcomtee service errors seen
+  on qcom-next are gone. Not re-measured: Venus decode, Adreno GPU,
+  DSP/FastRPC inference, CDSP thermal cooling, UFS boot. Mainline already has what qcom-next was taken for
+  (the `gunyah-wdt` driver, which the 7.2.10 builds already had but did not enable, and the rubikpi3 DTS
+  with the PCIe Root Port `reset-gpios`). The DTB loses what qcom-next
+  adds on top: EUD on the USB-C High-Speed path (the connector goes
+  straight to the DWC3), CDSP thermal cooling, the
+  ICE OPP tables, five fastrpc sessions on
+  one ADSP context bank, and the PMIC BCL and GP M/N clock nodes. The
+  kernel loses qcom-next's revert of f5cd8a929c82, so Root Port AER/PME
+  use INTx instead of MSI. The README's Kernel section has the detail.
+  * The resolved `.config` matches qcom-next's apart from other SoCs'
+    drivers, `USB_DWC3_QCOM` (built in; qcom-next forces a module because
+    of its EUD dependency) and `ARM64_ERRATUM_2738461`, new and default-on
+    in 7.3.x for Cortex-A715/A720, now disabled.
+  * Patches 0003 and 0004 are regenerated for 7.3.8's line offsets; their
+    changes are unchanged.
+  * New patches 0005-0007 carry two qcom-next fixes mainline 7.3.8 lacks:
+    the arm-smmu interconnect vote with the kodiak Adreno SMMU
+    `interconnects` that feeds it (0005, 0006), and Venus `dma-coherent`
+    (0007). They apply with no offset and compile (arm-smmu objects, the
+    rubikpi3 DTB carries both properties) but have not run on hardware.
+* Kernel config: remove `CMA`, `DMA_CMA`, `CMA_SIZE_MBYTES` and the legacy
+  iptables backends (`NETFILTER_XTABLES_LEGACY`, `IP_NF_IPTABLES_LEGACY`,
+  `IP6_NF_IPTABLES_LEGACY`) with their `IP_NF_*`/`IP6_NF_*` tables and
+  targets and `NETFILTER_XT_TARGET_CHECKSUM`. The "Kernel 7.2.10 →
+  Qualcomm qcom-next" entry says 7.3 stopped turning CMA on and newly gates
+  iptables; in fact the mainline 7.2.10 builds had neither, and the product
+  is nftables-only. No devicetree node needs a CMA pool and no iptables
+  userland ships. `NETFILTER_XTABLES` is now set explicitly so the xt
+  match modules that stay still build. `NF_NAT` and `NF_REJECT_IPV4`/`6`
+  were only selected by the legacy tables; the product's container
+  fragment sets `NF_NAT` itself and nothing needs the REJECT helpers.
+* `nerves_system_br` 1.35.3 → 1.35.5: Buildroot 2026.08.1 → 2026.08.2
+  (for this system's packages: libarchive 3.8.10 and zlib 1.4), Erlang/OTP
+  29.1.2 → 29.1.3 and fwup 1.17.2, all security and bug fix releases.
+* **Build without `CONFIG_TRANSPARENT_HUGEPAGE`.** Since Linux 6.16, ext4
+  backs regular files with large folios when THP is built, and an mmap write
+  fault dirties the whole folio, so a one-byte store wrote back 16 KB-2 MB
+  instead of 4 KB (~100x flash write amplification for journald-style
+  workloads). The sysfs `madvise` policy doesn't gate file large folios, only
+  the build option does. Nothing is lost: ERTS never madvises hugepages on
+  arm (otp PR #8702), so BEAM got no huge pages under `madvise` anyway.
+
 ## v0.1.1
 
 * `rubik-usb-fw` found the `usb_fw` partition only via `findfs`, which the

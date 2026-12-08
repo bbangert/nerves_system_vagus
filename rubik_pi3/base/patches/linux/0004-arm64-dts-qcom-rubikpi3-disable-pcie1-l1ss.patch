@@ -12,10 +12,10 @@ are fine, L1.1 breaks the link. Forcing the PHY's endpoint refclk on
 Keep L1, block the substates.
 
 diff --git a/arch/arm64/boot/dts/qcom/qcs6490-thundercomm-rubikpi3.dts b/arch/arm64/boot/dts/qcom/qcs6490-thundercomm-rubikpi3.dts
-index 195695719..68bf7d4e5 100644
+index 13e8e62f6..6b8abe0ff 100644
 --- a/arch/arm64/boot/dts/qcom/qcs6490-thundercomm-rubikpi3.dts
 +++ b/arch/arm64/boot/dts/qcom/qcs6490-thundercomm-rubikpi3.dts
-@@ -864,6 +864,8 @@ &pcie1_phy {
+@@ -855,6 +855,8 @@
  &pcie1_port0 {
  	reset-gpios = <&tlmm 2 GPIO_ACTIVE_LOW>;
  	wake-gpios = <&tlmm 3 GPIO_ACTIVE_LOW>;
