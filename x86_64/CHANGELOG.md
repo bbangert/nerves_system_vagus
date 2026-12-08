@@ -12,6 +12,17 @@ follows:
    releases, and Linux kernel updates. They're also made to fix bugs and add
    features to the build infrastructure.
 
+## Unreleased
+
+* `nerves_system_br` 1.34.4 → 1.35.5: Buildroot 2026.05.2 → 2026.08.2 and
+  Erlang/OTP 29.0.6 → 29.1.3. `BR2_TOOLCHAIN_EXTERNAL_GCC_15=y` is now stated
+  explicitly: Buildroot 2026.08 defaults the external-toolchain GCC selection
+  to 16.x.
+* Linux 6.18.56 → 6.18.67 (latest 6.18 longterm; upstream
+  `nerves_system_x86_64` is at 6.18.66). `linux-6.18.defconfig` is unchanged
+  and every symbol the defconfig and fragments request resolves to the same
+  value on both; `SATA_INIC162X` no longer exists.
+
 ## v0.1.8
 
 Repo tag v0.4.0. Security updates: `nerves_system_br` 1.34.0 → 1.34.4,
