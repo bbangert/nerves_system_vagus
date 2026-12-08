@@ -10,7 +10,7 @@ texts are in LICENSES/.
 | Content | License |
 | --- | --- |
 | Build configuration, fwup configs, scripts, docs (this project's own files) | GPL-2.0-or-later |
-| `linux/*.patch` (Linux kernel patches; `0002` is a Rockchip kernel commit, author in its header) | GPL-2.0-only (kernel license) |
+| `linux/*.patch` (Linux kernel patches) | GPL-2.0-only (kernel license) |
 | `assets/*.webp` (board picture from Seeed Studio's reComputer RK3576 documentation) | © Seeed Studio; from Seeed's product documentation, unmodified; reproduced for identification of the hardware |
 | `uboot/rkbin/*.bin`, `uboot/rkbin/*.elf` (committed binaries: RK3576 DDR init, BL31; packed into the Buildroot-built `idbloader.img` and `u-boot.itb`) | Rockchip proprietary (rockchip-linux/rkbin — `uboot/rkbin/LICENSE` = LICENSES/LICENSE.rockchip-rkbin) |
 | `uboot/rk3576_spl_loader_v1.09.108.bin` (committed binary) | Rockchip proprietary (rkbin components — LICENSES/LICENSE.rockchip-rkbin) |

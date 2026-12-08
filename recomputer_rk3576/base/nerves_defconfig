@@ -28,12 +28,13 @@ BR2_ROOTFS_POST_BUILD_SCRIPT="${NERVES_DEFCONFIG_DIR}/post-build.sh ${BR2_EXTERN
 BR2_ROOTFS_POST_IMAGE_SCRIPT="${NERVES_DEFCONFIG_DIR}/post-createfs.sh"
 BR2_LINUX_KERNEL=y
 BR2_LINUX_KERNEL_CUSTOM_TARBALL=y
-# armbian/linux-rockchip branch rk-6.1-rkr7.2 (Rockchip BSP 6.1 + stable
-# merges + Armbian fixes; kernel 6.1.172), pinned to the 2026-11-26 tip.
-# The Seeed module-devkit device tree is already in this tree; the only
-# board patch is linux/0001 (watchdog enable, required for nerves_heart). The
-# dts already aliases mmc0 to the eMMC, so the disk is /dev/mmcblk0.
-BR2_LINUX_KERNEL_CUSTOM_TARBALL_LOCATION="https://github.com/armbian/linux-rockchip/archive/a0e08036e6c71576b1039325033245bbd90b370b.tar.gz"
+# armbian/linux-rockchip branch rk-6.12-rkr1.1 (Rockchip BSP 6.12 + stable
+# merges + Armbian fixes; kernel 6.12.81), pinned to the 2026-11-11 tip.
+# The Seeed module-devkit device tree is already in this tree; the
+# board patches are linux/0001-0004 (0001 enables the watchdog, required for
+# nerves_heart). The dts already aliases mmc0 to the eMMC, so the disk is
+# /dev/mmcblk0.
+BR2_LINUX_KERNEL_CUSTOM_TARBALL_LOCATION="https://github.com/armbian/linux-rockchip/archive/996d72489207eaf9807bab6cc0d4e205b5fac5b9.tar.gz"
 BR2_LINUX_KERNEL_PATCH="${NERVES_DEFCONFIG_DIR}/linux"
 # Rockchip's vendor config (rockchip_linux_defconfig + rk3576 Mali fragment)
 # plus Nerves requirements.
