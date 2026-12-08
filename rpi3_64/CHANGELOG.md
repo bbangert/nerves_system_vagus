@@ -16,6 +16,18 @@ follows:
    releases, and Linux kernel updates. They're also made to fix bugs and add
    features to the build infrastructure.
 
+## Unreleased
+
+* `nerves_system_br` 1.35.3 → 1.35.5: Buildroot 2026.08.1 → 2026.08.2 and
+  Erlang/OTP 29.1.2 → 29.1.3.
+* Kernel `stable_20260911` (6.18.50) → `stable_20261127` (6.18.65) and
+  rpi-firmware 1.20260915 → the commit `79fd4c0` that nerves_system_rpi4 2.2.5
+  pairs with that tag (raspberrypi/firmware has no tag for it yet).
+  `linux-6.18.defconfig` and the fragments are unchanged; the resolved config
+  differs only in new upstream symbols at their defaults:
+  `ARM64_ERRATUM_3821522=y`, `ARM64_WORKAROUND_BROKEN_AMU_CONSTCNT=y`,
+  `HAVE_EXIT_THREAD=y` and `VIDEO_CCS_PLL=m`.
+
 ## v0.3.0
 
 Repo tag v0.8.0. nerves_system_br, toolchain and kernel update. Build-proof
