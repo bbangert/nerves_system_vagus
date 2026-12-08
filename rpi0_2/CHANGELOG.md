@@ -16,6 +16,10 @@ follows:
    releases, and Linux kernel updates. They're also made to fix bugs and add
    features to the build infrastructure.
 
+## v0.1.10
+
+* Built with toolchain 15.3.1 (was 15.3.0); nerves 1.15.2.
+
 ## v0.1.9
 
 Repo tag v0.12.0.
