@@ -1,5 +1,63 @@
 # Changelog
 
+## v0.2.0
+
+* Linux 7.3.8 and nerves_system_br 1.35.5 booted on an NVMe Q6A by A/B OTA
+  from 7.2.10 and validated; revert to the 7.2.10 slot and back both worked.
+  Only `1dfa000.crypto` (QCE) lost its driver. NPU benchmark p50 41.8-42.7 ms
+  against 42.7-43.2 ms on 7.2.10. Not re-measured: hardware video decode, GPU,
+  WiFi association, UFS boot. Details in docs/validation.md.
+* Kernel config: drop the dead legacy-iptables requests (`IP_NF_*`,
+  `IP6_NF_*`) and `CMA_SIZE_MBYTES`. The product is nftables-only and this
+  board has never run with CMA or the legacy iptables tables, so none of
+  them took effect. `NETFILTER_XTABLES` is now set explicitly (the legacy
+  `IP_NF_IPTABLES` select used to supply it) so the existing xt match
+  modules still build, and `NETFILTER_XT_TARGET_CHECKSUM` (hidden without
+  `IP_NF_MANGLE` or `NFT_COMPAT`) is dropped. The only resolved-config
+  change is the bare `IP_NF_IPTABLES`/`IP6_NF_IPTABLES` frontends and
+  `NF_LOG_IPV6` turning off.
+* `nerves_system_br` 1.35.3 → 1.35.5: Buildroot 2026.08.1 → 2026.08.2,
+  Erlang/OTP 29.1.2 → 29.1.3 and fwup 1.17.2. No package this system
+  enables changes version in Buildroot 2026.08.2, and the busybox modalias
+  patch still applies to its busybox 1.38.0. CI and `.tool-versions` move
+  to OTP 29.1.3 to match the target.
+* **Linux 7.2.10 → 7.3.8** (7.2.y is end of life). `linux-7.2.defconfig`
+  is renamed `linux-7.3.defconfig`. Resolved against 7.3.8, the config
+  differs from the 7.2.10 one only in these symbols:
+  * `CRYPTO_DEV_QCOM_RNG` is renamed `HW_RANDOM_QCOM` (still `m`; it binds
+    the SoC's `qcom,trng` node).
+  * `CRYPTO_DEV_QCE` is dropped: 7.3 marks it `BROKEN`, so the crypto
+    engine at `1dfa000` has no driver. The kernel's AES/SHA users fall back
+    to the ARMv8 Crypto Extensions drivers that were already built in.
+  * New 7.3 default-on drivers that nothing on this board binds are turned
+    off: clock, pinctrl and interconnect drivers for other Qualcomm SoCs
+    (Glymur, Hawi, Maili, Nord, Shikra, SC7180, SDM660, SM4450/6125/6375/
+    7150/8150/8350/8450, QDU1000), the sc7280 LPASS clock controller (its
+    node is `reserved`), the OP-TEE PAS backend, a Moxa PCIe serial driver,
+    three other-core errata and three empty vendor gates.
+  * The rest are renamed or internal symbols with the same effect
+    (`PROC_SYSCTL` → `SYSCTL`, `ARM64_WORKAROUND_REPEAT_TLBI` →
+    `_SYNC`), the new `QCOM_PAS` layer that SCM now registers into, and
+    library selects.
+  `TRANSPARENT_HUGEPAGE` stays unset.
+* Kernel patches: all four are still needed and now apply at `--fuzz=0`
+  with no offset. `0002-*` was regenerated because 7.3's board DTS adds an
+  `&ipa` override next to its `&ice` hunk. The others changed only in hunk
+  offsets.
+* Devicetree: no node changes its compatible or status between the 7.2.10
+  and 7.3.8 DTBs. 7.3 moves the PCIe PHY, PERST# (`perst-gpios` →
+  `reset-gpios`) and WAKE# from the host bridges to their root-port nodes,
+  shrinks the PDC register window to 64 KiB, adds an SCM minidump SRAM
+  region and coresight `label`s, and marks the (disabled) IPA's GSI as
+  self-loaded.
+* **Build without `CONFIG_TRANSPARENT_HUGEPAGE`.** Since Linux 6.16, ext4
+  backs regular files with large folios when THP is built, and an mmap write
+  fault dirties the whole folio, so a one-byte store wrote back 16 KB-2 MB
+  instead of 4 KB (~100x flash write amplification for journald-style
+  workloads). The sysfs `madvise` policy doesn't gate file large folios, only
+  the build option does. Nothing is lost: ERTS never madvises hugepages on
+  arm (otp PR #8702), so BEAM got no huge pages under `madvise` anyway.
+
 ## v0.1.0
 
 The package is `nerves_system_dragon_q6a`, named for the board and matching

@@ -13,7 +13,7 @@ ufshcd_init_crypto", and Nerves has no inline-crypto consumer). Boards
 without a module (the NVMe Q6A) get a clean ufshcd probe failure, not a
 boot hang. Needs 0003-* for HS-G4 to actually link up.
 
-As of v7.2.10 this applies at --fuzz=0 with no offset and the UFS enable
+As of v7.3.8 this applies at --fuzz=0 with no offset and the UFS enable
 is not in mainline.
 
 --- a/arch/arm64/boot/dts/qcom/qcs6490-radxa-dragon-q6a.dts
@@ -27,10 +27,10 @@ is not in mainline.
 +	status = "disabled";
 +};
 +
- &lpass_audiocc {
- 	compatible = "qcom,qcm6490-lpassaudiocc";
- 	/delete-property/ power-domains;
-@@ -1028,6 +1033,30 @@
+ &ipa {
+ 	/delete-property/ memory-region;
+ };
+@@ -1036,6 +1041,30 @@
  	};
  };
  

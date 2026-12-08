@@ -9,7 +9,7 @@ Drive is inverted by the HAT's Q8 transistor (schematic V1.2): pin low
 ---
 --- a/arch/arm64/boot/dts/qcom/qcs6490-radxa-dragon-q6a.dts
 +++ b/arch/arm64/boot/dts/qcom/qcs6490-radxa-dragon-q6a.dts
-@@ -813,10 +813,15 @@
+@@ -821,10 +821,15 @@
  	status = "okay";
  };
  
@@ -27,7 +27,7 @@ Drive is inverted by the HAT's Q8 transistor (schematic V1.2): pin low
  };
  
  &swr0 {
-@@ -1191,3 +1196,51 @@
+@@ -1199,3 +1204,51 @@
  	bias-pull-up;
  	drive-strength = <10>;
  };
