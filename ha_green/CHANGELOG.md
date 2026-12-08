@@ -3,6 +3,15 @@
 Headings are this target's `VERSION`. Git tags are repo-wide and can differ;
 an entry names its repo tag where it does.
 
+## v0.2.0
+
+Repo tag v0.12.0. Moves base to nerves_system_ha_green v0.2.0: the vendor
+kernel goes from 6.1.172 to 6.12.81 (`armbian/linux-rockchip`
+`rk-6.12-rkr1.1`), built against nerves_system_br 1.35.5 (Buildroot
+2026.08.2, Erlang/OTP 29.1.3). The NPU, Mali, MPP and RGA driver versions are
+unchanged. Transparent hugepages stay off. `base/CHANGELOG.md` has the
+details and what was verified on a board.
+
 ## v0.1.3
 
 Repo tag v0.10.4. Moves base to nerves_system_ha_green v0.1.1: the kernel's
