@@ -16,6 +16,15 @@ follows:
    releases, and Linux kernel updates. They're also made to fix bugs and add
    features to the build infrastructure.
 
+## v0.3.2
+
+* `nerves_system_br` 1.35.5 → 1.36.1: Buildroot 2026.08.2 → 2026.11 and
+  Erlang/OTP 29.1.3 → 29.2.
+* `BR2_aarch64=y` is dropped from `nerves_defconfig`: Buildroot 2026.11 makes
+  AArch64 the default architecture, and the resolved config is unchanged.
+* vagus-podman v6.1.4 → v6.2.1 (needs Go 1.26.8; Buildroot 2026.11 has 1.27.4)
+  and vagus-crun 1.30.1 → 1.31.
+
 ## v0.3.1
 
 Repo tag v0.12.0.
