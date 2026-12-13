@@ -12,7 +12,7 @@ GPU/NPU userspace, WiFi/BT and the hardware validation record. Start with
 
 | Feature | Description |
 | --- | --- |
-| Containers | podman 6.1.4 + netavark (nftables) + cgroup v2 |
+| Containers | podman 6.2.1 + netavark (nftables) + cgroup v2 |
 | Bluetooth userspace | D-Bus, BlueZ (`bluetoothctl`, `btmon`, `btmgmt`, `hciconfig`/`hcitool`), bluez-alsa (A2DP source, SBC); kernel side in `linux-bluetooth.config`; `/etc/bluetooth/main.conf` sets the advertising interval the AIC8800 needs; Realtek USB BT firmware (`rtl_bt`) for dongles such as the TP-Link UB500 |
 | Memory tuning | `linux-memory.config` (swap/reclaim, `PANIC_TIMEOUT=10`) and `/etc/sysctl.conf` |
 

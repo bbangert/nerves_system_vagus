@@ -3,6 +3,13 @@
 Headings are this target's `VERSION`. Git tags are repo-wide and can differ;
 an entry names its repo tag where it does.
 
+## v0.3.0
+
+Moves base to nerves_system_rock_4d v0.4.0 and builds against
+nerves_system_br 1.36.1 (Buildroot 2026.11, Erlang/OTP 29.2). Container
+packages: podman v6.2.1, crun 1.31, netavark 2.1.0.
+`base/CHANGELOG.md` has the details.
+
 ## v0.2.0
 
 Moves base to nerves_system_rock_4d v0.3.0: the vendor kernel goes from
