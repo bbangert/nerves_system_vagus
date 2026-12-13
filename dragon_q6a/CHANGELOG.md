@@ -3,6 +3,12 @@
 Headings are this target's `VERSION`. Git tags are repo-wide and can differ;
 an entry names its repo tag where it does.
 
+## v0.9.0
+
+Base moves to nerves_system_dragon_q6a v0.3.0 on nerves_system_br 1.36.1
+(Buildroot 2026.11, Erlang/OTP 29.2). Container stack pins: podman v6.2.1,
+crun 1.31, netavark 2.1.0 (podman 6.1.4 and crun 1.30.1 before).
+
 ## v0.8.0
 
 Repo tag v0.12.0. Linux 7.2.10 → 7.3.8 (7.2 is end of life) and

@@ -12,7 +12,7 @@ and `base/docs/`.
 
 | Feature | Description |
 | --- | --- |
-| Containers | podman 6.1.4 + netavark (nftables) + cgroup v2 — not yet device-proven on this image |
+| Containers | podman 6.2.1 + netavark (nftables) + cgroup v2 — not yet device-proven on this image |
 | Bluetooth userspace | D-Bus, BlueZ (`bluetoothctl`, `btmon`, `btmgmt`, `hciconfig`/`hcitool`), bluez-alsa (A2DP source, SBC); kernel side in `linux-bluetooth.config`; `/etc/bluetooth/main.conf` sets the advertising interval the AIC8800 needs |
 | Memory tuning | `linux-memory.config` (swap/reclaim, `PANIC_TIMEOUT=10`) and `/etc/sysctl.conf` |
 | nfs-utils | `rpc.nfsd`/`rpc.mountd`/`exportfs` for the knfsd in `base/linux-hwdebug.config`; nothing starts them |
@@ -61,7 +61,7 @@ have to be present:
 
 | Piece | Where |
 | --- | --- |
-| Engine | `package/vagus-podman` (podman 6.1.4, with the baked `/etc/containers/containers.conf` and `storage.conf`), `package/vagus-netavark` (netavark 2.1.0, nftables driver, no aardvark-dns), `package/vagus-crun` (crun 1.30.1); Buildroot's `conmon`, `catatonit`, `containers-image-config`, `nftables` and util-linux |
+| Engine | `package/vagus-podman` (podman 6.2.1, with the baked `/etc/containers/containers.conf` and `storage.conf`), `package/vagus-netavark` (netavark 2.1.0, nftables driver, no aardvark-dns), `package/vagus-crun` (crun 1.31); Buildroot's `conmon`, `catatonit`, `containers-image-config`, `nftables` and util-linux |
 | Kernel support | `linux-containers.config` — a **shared** fragment (`shared/`, `make sync`, `make check`); overlayfs, cgroup controllers, nftables + NAT, bridge/veth, seccomp, `CGROUP_BPF` |
 | Runtime mounts | `erlinit.config.fragment` mounts `cgroup2` on `/sys/fs/cgroup` and `configfs`; **both** GRUB slots in `base/grub.cfg` pass `cgroup_no_v1=all cgroup_enable=memory` |
 
@@ -94,7 +94,7 @@ Board rows are in `base/docs/validation.md`.
 
 | Component | Version | Notes |
 |---|---|---|
-| podman | 6.1.4, with netavark 2.1.0, crun 1.30.1, conmon 2.1.8, catatonit 0.2.1 | ran Core and the bench apps, driven by hand, in a throwaway build, 2026-10-13; not yet device-proven as shipped |
+| podman | 6.1.4, with netavark 2.1.0, crun 1.31, conmon 2.1.8, catatonit 0.2.1 | ran Core and the bench apps, driven by hand, in a throwaway build, 2026-10-13; not yet device-proven as shipped |
 | Container stack (Vagus) | — | the full Vagus stack was device-proven on balenaEngine through v0.4.0 (Core, apps, MQTT, ingress, OTA, unclean power cycle); on the podman image it is pending |
 | QNN from an app container | — | inference on the Hexagon DSP from an app container, 2026-10-12, kernel 7.2.10 |
 | BlueZ / BLE | BlueZ 5.79 | BLE scan/advertise/GATT on the onboard AIC8800, 2026-07-25/26; a TP-Link UB500 USB dongle discoverable via bluetoothd/D-Bus. BlueZ cancels discovery when the requesting D-Bus client disconnects, so inbound scanning needs a persistent client |
