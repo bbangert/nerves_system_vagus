@@ -4,7 +4,7 @@
 #
 ################################################################################
 
-VAGUS_CRUN_VERSION = 1.30.1
+VAGUS_CRUN_VERSION = 1.31
 VAGUS_CRUN_SOURCE = crun-$(VAGUS_CRUN_VERSION).tar.gz
 VAGUS_CRUN_SITE = https://github.com/containers/crun/releases/download/$(VAGUS_CRUN_VERSION)
 VAGUS_CRUN_DEPENDENCIES = host-pkgconf json-c libcap libseccomp

@@ -4,7 +4,7 @@
 #
 ################################################################################
 
-VAGUS_PODMAN_VERSION = v6.1.4
+VAGUS_PODMAN_VERSION = v6.2.1
 VAGUS_PODMAN_SITE = $(call github,podman-container-tools,podman,$(VAGUS_PODMAN_VERSION))
 VAGUS_PODMAN_LICENSE = Apache-2.0
 VAGUS_PODMAN_LICENSE_FILES = LICENSE
@@ -29,8 +29,8 @@ VAGUS_PODMAN_TAGS = \
 
 # The archive has no git metadata, and a build-time stamp would make
 # the binary unreproducible: stamp the tag's commit and commit time.
-VAGUS_PODMAN_GIT_COMMIT = 464c15fec06f0074c916f9eff87c4806869c2833
-VAGUS_PODMAN_GIT_COMMIT_TIME = 1791824867
+VAGUS_PODMAN_GIT_COMMIT = 3471162efb28760529d852706c493c29245def6d
+VAGUS_PODMAN_GIT_COMMIT_TIME = 1795529303
 VAGUS_PODMAN_LDFLAGS = \
 	-X $(VAGUS_PODMAN_GOMOD)/libpod/define.gitCommit=$(VAGUS_PODMAN_GIT_COMMIT) \
 	-X $(VAGUS_PODMAN_GOMOD)/libpod/define.buildInfo=$(VAGUS_PODMAN_GIT_COMMIT_TIME) \
