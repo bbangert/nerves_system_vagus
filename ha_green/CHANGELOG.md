@@ -3,6 +3,15 @@
 Headings are this target's `VERSION`. Git tags are repo-wide and can differ;
 an entry names its repo tag where it does.
 
+## v0.3.0
+
+Base moves to nerves_system_ha_green v0.3.0. Not yet built or
+hardware-validated.
+
+* `nerves_system_br` 1.35.5 → 1.36.1: Buildroot 2026.08.2 → 2026.11,
+  Erlang/OTP 29.1.3 → 29.2.
+* podman 6.1.4 → v6.2.1, crun 1.30.1 → 1.31.
+
 ## v0.2.0
 
 Repo tag v0.12.0. Moves base to nerves_system_ha_green v0.2.0: the vendor

@@ -13,7 +13,7 @@ Assistant OS are in [docs/ha-green-install.md](../docs/ha-green-install.md).
 
 | Feature | Description |
 | --- | --- |
-| Containers | podman 6.1.4 + netavark (nftables) + cgroup v2 |
+| Containers | podman 6.2.1 + netavark (nftables) + cgroup v2 |
 | Memory tuning | `linux-memory.config` (swap/reclaim, `PANIC_TIMEOUT=10`) and `/etc/sysctl.conf` |
 | USB audio | The USB audio class driver, from `linux-bluetooth.config` |
 | D-Bus + BlueZ | `dbus-daemon`, `bluetoothd`, `bluetoothctl`, `btmon`, bluez-alsa (SBC). Vagus starts the daemons itself |
