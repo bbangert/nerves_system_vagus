@@ -5,11 +5,15 @@ proof below was taken while this system was the `dragon_q6a` target of
 bbangert/nerves_system_vagus, with that repo's product layer (BlueZ, the
 container stack) on top, on the nerves_system_br 1.34.4 / Buildroot 2026.05.2
 / toolchain 15.3.0 line or earlier. "This system version" below means that
-target's v0.4.0 (2026-10-12). The current nerves_system_br 1.35.5 /
+target's v0.4.0 (2026-10-12). The nerves_system_br 1.35.5 /
 Buildroot 2026.08.2 / OTP 29.1.3 / toolchain 15.3.1 / Linux 7.3.8 line has
-been booted on one NVMe board (2026-12-08); only the checks listed under
-"Linux 7.3.8 boot" below were repeated on it, so every other proof date in
-this file is for the older line.
+been booted on one NVMe board (2026-12-08), and the nerves_system_br 1.36.1 /
+Buildroot 2026.11 / OTP 29.2 line, also with Linux 7.3.8, on one NVMe board
+(2026-12-13); only the checks listed under "Linux 7.3.8 boot" and
+"Buildroot 2026.11 boot" below were repeated on them, so every other proof
+date in this file is for the older line. The version columns in the table
+below still name the 2026.08.2 line; the 2026.11 versions are in the
+"Buildroot 2026.11 boot" section.
 
 ## Linux 7.3.8 boot (2026-12-08)
 
@@ -24,6 +28,50 @@ either.
 
 Not re-measured on 7.3.8: hardware video decode (venus/iris), the GPU, WiFi
 association and the UFS-boot variant.
+
+## Buildroot 2026.11 boot (2026-12-13)
+
+v0.3.0 (nerves_system_br 1.36.1) was built in full and booted on one NVMe
+Q6A by OTA, through the nerves_system_vagus product layer (vagus 0.18.0).
+The Buildroot build succeeded on the first attempt with no fixes.
+
+Built: kernel 7.3.8, GRUB 2.16 (`bootaa64.efi`, 892,928 bytes),
+linux-firmware 20261019, fastrpc 1.0.10, busybox 1.38.0, OpenSSL 3.5.10,
+OTP 29.2 (erts 17.1.3), wpa_supplicant 2.12, fwup 1.17.2. The aic8800
+modules (radxa-pkg/aic8800 `5a7b23b`) build with vermagic 7.3.8;
+`aic8800_fdrv.ko` and `aic_load_fw.ko` reference `userspace_init_fs`, which
+the kernel exports GPL.
+
+Measured on the board after the OTA:
+
+- Firmware validated; kernel 7.3.8.
+- `:crypto.info_lib()` reports OpenSSL 3.5.10; verified TLS 1.3 HTTPS
+  requests succeed; the supported curve, cipher and hash counts (87/51/19)
+  are identical to the previous build.
+- aic8800: all firmware files upload without failure, `wlan0` and `hci0` are
+  present, and a scan returns 11 access points, including WPA2 and WPA3-SAE
+  networks. The kernel dmesg err/warn set is unchanged from the previous
+  build, including the existing `aic_load_fw ... probe ... failed with
+  error -1` lines.
+- DSP: the adsp and cdsp remoteprocs run; `/dev/fastrpc-adsp`, `-cdsp` and
+  `-cdsp-secure` and the unsuffixed `libcdsprpc.so` are present;
+  `fastrpc_test` reports all applicable tests passed (new build only; no
+  baseline run on the old one).
+- `/dev/dri/renderD128` is present; nothing was rendered.
+
+Not tested:
+
+- GRUB 2.16 booting. An OTA does not rewrite `bootaa64.efi` (only the
+  `complete` task does) and no fresh flash was done, so the board booted
+  through the GRUB already on its disk. 2.16 is shipped on that basis
+  by decision of the maintainer.
+- WiFi association (no network was configured on the board) and Bluetooth
+  beyond the controller being present.
+- The fastrpc daemons: none runs on the idle board, so 1.0.10's
+  exit-instead-of-retry behaviour was not exercised, and no QNN workload
+  was run.
+- Hardware video decode, GPU rendering and the UFS-boot variant.
+- Anything beyond a 10-minute soak.
 
 ## Validated stack
 

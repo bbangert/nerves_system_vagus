@@ -87,7 +87,7 @@ encode, a fresh-flash UFS image, rollback, long soak.
 | SPI NOR access | Yes | XMC XM25QU128C on the tested board. `loader` mtd + `flashcp` are included; copy the build's `images/u-boot-rockchip-spi.bin` over to reflash the bootloader from Linux (maskrom is the documented path) |
 | PCIe / NVMe (FPC) | Untested | Enabled in the device tree; needs the M.2 HAT to verify |
 | UFS modules | Yes | System disk: boot, A/B slots and ext4 data via mainline U-Boot in SPI NOR. Tested with a 128 GB YMTC YMUS8A1TE2D1C1 module (4096-byte sectors; LUN0 is `sda`, plus two 16 MiB LUNs). Power-on to SSH takes 20-30 s. Booting with no module fitted has not been tested |
-| NPU (6 TOPS) | Yes | RKNPU driver 0.9.8 + librknnrt 2.3.2 runtime and headers (`package/librknnrt`). Inference verified with the rknn-toolkit2 v2.3.2 examples: MobileNetV1 ~3 ms, YOLOv5s-640 ~31 ms. Build models on the host with rknn-toolkit2 |
+| NPU (6 TOPS) | Yes | RKNPU driver 0.9.8 + librknnrt 2.5.0 runtime and headers (`package/librknnrt`). Inference verified with the rknn-toolkit2 v2.3.2 examples on librknnrt 2.3.2: MobileNetV1 ~3 ms, YOLOv5s-640 ~31 ms. Build models on the host with rknn-toolkit2 |
 | MIPI DSI / CSI | No | Connectors unused; needs panel/camera bring-up |
 | Onboard WiFi in AP mode | Yes *(upstream)* | VintageNetWiFi `mode: :ap` |
 | Thermals | Yes | 2 minutes of all-core stress (2.016/2.208 GHz) peaked at 75.8 °C on the big cores without throttling, back to ~53 °C 10 s later (measured with the previous power_allocator governor; the default is now step_wise, which throttles CPU and GPU at the 85 °C trip) |
@@ -259,7 +259,7 @@ the vendor code this system carries.
 | Display | HDMI 2.1 up to 4K@120 (VOP + Samsung HDPTX PHY) | fbcon on by default; app takes over DRM |
 | MIPI | DSI 4-lane (up to 2K); CSI 1× 4-lane (or 2× 2-lane) + 1× 2-lane | Not brought up |
 | GPU | Mali G52 MC3 | Vendor kmod (`/dev/mali0`) + libmali GBM blob (g29p1, matched to the kbase DDK) |
-| NPU | 6 TOPS INT8 RKNPU | Kernel driver 0.9.8 + librknnrt 2.3.2 |
+| NPU | 6 TOPS INT8 RKNPU | Kernel driver 0.9.8 + librknnrt 2.5.0 |
 | Audio | ES8388 codec (3.5 mm 4-pole headphone + mic, drives 32 Ω) + HDMI audio | ALSA; es8323 driver via fallback compatible |
 | USB | 2× USB3 host (upper is also the maskrom port), 2× USB2 hosts | No gadget/`usb0`: the device tree sets both dwc3 controllers to host mode |
 | PCIe | Gen2 x1 over 16-pin FPC (RPi 5-style) | M.2 NVMe via Radxa HAT; dts-enabled, untested |

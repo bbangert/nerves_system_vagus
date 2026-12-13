@@ -3,6 +3,30 @@
 Headings are this target's `VERSION`. Git tags are repo-wide and can differ;
 an entry names its repo tag where it does.
 
+## v0.9.0
+
+Base moves to nerves_system_dragon_q6a v0.3.0 on nerves_system_br 1.36.1
+(Buildroot 2026.11, Erlang/OTP 29.2). Container stack pins: podman v6.2.1,
+crun 1.31, netavark 2.1.0 (podman 6.1.4 and crun 1.30.1 before).
+
+Built for the first time and validated on hardware on 2026-12-13. The
+firmware (vagus 0.18.0) was installed by OTA. OpenSSL 3.5.10, erts 17.1.3,
+podman 6.2.1, crun 1.31 and netavark 2.1.0 run. Every container that was
+running before the OTA came back with restart count 0 and kept it over a
+10-minute soak. `podman exec` works, TLS 1.3 HTTPS works and the Vagus API
+endpoints return 200. podman 6.2 changes the network section of
+`podman inspect`: `Aliases` now holds only the user alias, and the container name
+and id move to a new `DNSNames` field. In-container name resolution is
+unchanged (seen on bridge-network containers on rpi3_64, rubik_pi3 and
+ha_green).
+
+Kernel 7.3.8. The aic8800 firmware loads, `wlan0` and `hci0` are present and
+a scan works. The adsp and cdsp remoteprocs run, the fastrpc nodes are
+present and `fastrpc_test` passes. A GPU render node is present.
+
+Not tested: GRUB 2.16 boot (the OTA does not rewrite GRUB; it ships on that
+basis), WiFi association, the fastrpc daemons and a QNN workload.
+
 ## v0.8.0
 
 Repo tag v0.12.0. Linux 7.2.10 → 7.3.8 (7.2 is end of life) and

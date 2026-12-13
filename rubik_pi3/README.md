@@ -12,7 +12,7 @@ foundation, WiFi/BT and the hardware validation record. Start with
 
 | Feature | Description |
 | --- | --- |
-| Containers | podman 6.1.4 + netavark (nftables) + cgroup v2 — the same stack as `dragon_q6a` |
+| Containers | podman 6.2.1 + netavark (nftables) + cgroup v2 — the same stack as `dragon_q6a` |
 | Bluetooth userspace | D-Bus, BlueZ (`bluetoothctl`, `btmon`, `btmgmt`, `hciconfig`/`hcitool`), bluez-alsa (A2DP source, SBC); kernel side in `linux-bluetooth.config` |
 | Memory tuning | `linux-memory.config` (swap/reclaim, `PANIC_TIMEOUT=10`) and `/etc/sysctl.conf` |
 | nfs-utils | `rpc.nfsd`/`rpc.mountd`/`exportfs` for the knfsd in `base/linux-hwdebug.config`; nothing starts them |
@@ -61,7 +61,7 @@ engine daemon. Three pieces:
 
 | Piece | Where |
 | --- | --- |
-| Engine | `package/vagus-podman` (podman 6.1.4, with the baked `/etc/containers/containers.conf` and `storage.conf`), `package/vagus-netavark` (netavark 2.1.0, nftables driver, no aardvark-dns), `package/vagus-crun` (crun 1.30.1), all synced from `shared/package/` by `make sync`; Buildroot's `conmon`, `catatonit`, `containers-image-config`, `nftables` and util-linux |
+| Engine | `package/vagus-podman` (podman 6.2.1, with the baked `/etc/containers/containers.conf` and `storage.conf`), `package/vagus-netavark` (netavark 2.1.0, nftables driver, no aardvark-dns), `package/vagus-crun` (crun 1.31), all synced from `shared/package/` by `make sync`; Buildroot's `conmon`, `catatonit`, `containers-image-config`, `nftables` and util-linux |
 | Kernel support | `linux-containers.config` — a **shared** fragment (`shared/`, `make sync`, `make check`); overlayfs, cgroup controllers, nftables + NAT, bridge/veth, seccomp, `CGROUP_BPF` |
 | Runtime mounts | `erlinit.config.fragment` mounts `cgroup2` on `/sys/fs/cgroup` and `configfs`; both GRUB slots in `base/grub.cfg` pass `cgroup_no_v1=all cgroup_enable=memory` |
 
@@ -77,6 +77,7 @@ Board rows are in `base/docs/validation.md`.
 
 | Gate | Status |
 | --- | --- |
+| podman 6.2.1, as shipped | **proven** 2026-12-13 (netavark 2.1.0, crun 1.31; firmware vagus 0.18.0 installed by OTA): the agent containers came back with restart count 0 and kept it over a 10-minute soak, `podman exec` works, TLS 1.3 HTTPS works, bridge-network name resolution unchanged |
 | podman containers | **proven** 2026-10-23 (podman 6.1.4, netavark 2.1.0, crun 1.30.1, conmon 2.1.8, catatonit 0.2.1): `hello-world` (arm64v8) and an alpine container reaching the internet over the default netavark bridge |
 | BT userspace | controller powers on under BlueZ 5.79 and discovers devices, bluetoothd + dbus started by hand; Improv pending |
 | Home Assistant stack | pending |

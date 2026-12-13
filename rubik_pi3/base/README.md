@@ -61,7 +61,9 @@ reflash over EDL.
 Unless a row says otherwise, its proof was taken on the nerves_system_br
 1.34.4 / toolchain 15.3.0 line with the qcom-next kernel (a pre-7.3.8
 snapshot). The current kernel is mainline 7.3.8, which has been booted but
-only partly re-measured: see [Kernel](#kernel). The evidence for every row,
+only partly re-measured: see [Kernel](#kernel). The Buildroot 2026.11 build
+was booted and spot-checked on 2026-12-13, with GRUB 2.16 not boot-tested; see
+[docs/validation.md](docs/validation.md). The evidence for every row,
 with dates, is in [docs/validation.md](docs/validation.md).
 
 | Feature | Status | Notes |
@@ -112,7 +114,7 @@ package is not on Hex; depend on this repository):
 
 # in deps():
 {:nerves_system_rubik_pi3,
- github: "bbangert/nerves_system_rubik_pi3", tag: "v0.2.0",
+ github: "bbangert/nerves_system_rubik_pi3", tag: "v0.3.0",
  runtime: false, targets: :rubik_pi3}
 ```
 

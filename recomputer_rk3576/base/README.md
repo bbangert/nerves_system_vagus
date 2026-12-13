@@ -195,7 +195,7 @@ was validated across a reboot with the loader areas byte-identical.
 | USB host | Partial | The hub enumerates; no device tested |
 | Audio (ES8311) | Partial | ALSA cards `es8311`, `hdmi0` and `dp0` are present; playback untested. On 6.12 the codec is the mainline driver and the card registers only with `linux/0003`: `rockchip-es8311` is card 0 with `pcmC0D0c` and `pcmC0D0p`, and dmesg has no "Failed to register card" or "Failed to add route". Playback and capture quality and gains were not checked; the mainline driver ignores Seeed's gain and volume DT properties. Capture needs the `Differential Mux` control on `MIC1P-MIC1N` |
 | GPU (Mali-G52 MC3) | Yes | OpenGL ES 3.2 through GBM on `/dev/dri/card0` with no display connected: complete FBO, exact pixel read-back. Kernel driver and userspace DDK are both g29p1. Surfaceless EGL does not work; use GBM on the card node. On 6.1 the OPP table failed to load ("no supported OPPs") so the GPU ran without devfreq; rendering was unaffected. On 6.12 `linux/0002` lets the SoC OPP table load: devfreq is present with `simple_ondemand`, 300-900 MHz in 100 MHz steps, and no `opp-supported-hw` errors |
-| NPU (RKNPU) | Yes | Driver 0.9.8 with librknnrt 2.3.2 (`package/librknnrt`): Rockchip's resnet18 example returns the reference top-5 and runs about 136 inferences per second in a loop (6.96 ms average) |
+| NPU (RKNPU) | Yes | Driver 0.9.8 with librknnrt 2.3.2, which was measured on 0.2.0; `package/librknnrt` now pins 2.5.0, which is built and ships on 0.3.0 but whose `rknn_init` and inference have not been run on the board: Rockchip's resnet18 example returns the reference top-5 and runs about 136 inferences per second in a loop (6.96 ms average) |
 | RGA | Yes | RGA2 Pro, librga 1.10.5. A letterbox conversion (NV12 to RGB, BT.601 limited) matches a CPU reference and takes about 2.2 ms against 15.9 ms on the CPU; 500 consecutive jobs gave identical output. Works with buffers from the `system`, `system-uncached` and `rk-dma-heap-cma` dma-heaps and with plain user memory; RGBA resize on the `reserved` dma-heap fails. The base ships no librga |
 | MPP (video codecs) | Yes | Hardware H.264 decode (`h264d_vdpu383`) and H.265 decode (`h265d_vdpu383`) of 720p test clips, 150/150 frames each; hardware H.264 encode (`hal_h264e_vepu510`), 30/30 frames. No MPP userspace is built here; the libraries come from the app's image |
 | PCIe M.2 M-key | Yes | With the RK1820 card seated and its 2-pin lead plugged into the 12 V power connector, the link comes up Gen2 x1 about 6 s into boot and the card enumerates as `0000:01:00.0 [1d87:182a]`; with the lead unplugged the kernel logs "PCIe Link Fail, LTSSM is 0x3". Only this card was tried; no NVMe SSD was tested |
@@ -285,7 +285,7 @@ mix compile
 
 ### Using in an application
 
-The package is not on Hex; depend on this repository. The `v0.2.0` tag's CI
+The package is not on Hex; depend on this repository. The `v0.3.0` tag's CI
 build attaches the system artifact to the GitHub release, and `mix` fetches
 it through `artifact_sites`. The snippet below sets `compile: true`, which
 builds from source instead (takes a long time cold); drop it to use the

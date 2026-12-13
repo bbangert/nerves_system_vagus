@@ -3,6 +3,31 @@
 Headings are this target's `VERSION`. Git tags are repo-wide and can differ;
 an entry names its repo tag where it does.
 
+## v0.3.0
+
+Pins: base nerves_system_recomputer_rk3576 v0.3.0, `nerves_system_br` 1.36.1
+(Buildroot 2026.11, Erlang/OTP 29.2), podman v6.2.1, crun 1.31, librknnrt
+2.5.0.
+
+Built for the first time and validated on hardware on 2026-12-13. The
+firmware (vagus 0.18.0) was installed by OTA. OpenSSL 3.5.10, erts 17.1.3,
+podman 6.2.1, crun 1.31 and netavark 2.1.0 run. Every container that was
+running before the OTA came back with restart count 0 and kept it over a
+10-minute soak. `podman exec` works, TLS 1.3 HTTPS works and the Vagus API
+endpoints return 200. podman 6.2 changes the network section of
+`podman inspect`: `Aliases` now holds only the user alias, and the container name
+and id move to a new `DNSNames` field. In-container name resolution is
+unchanged (seen on bridge-network containers on rpi3_64, rubik_pi3 and
+ha_green).
+
+Kernel 6.12.81. The RK1820 card link stayed at 5.0 GT/s x1 throughout and
+its RKNN3 test timings are unchanged. A snapshot of `/dev` permissions is
+identical (the eudev rule set grew). The WQ9201S `wlan0` and `hci0` are
+present.
+
+Not tested: host librknnrt 2.5.0 (nothing loaded it), WiFi association, and
+the rebuilt idbloader and `u-boot.itb` (the OTA does not write them).
+
 ## v0.2.0
 
 Moves base to nerves_system_recomputer_rk3576 v0.2.0: the

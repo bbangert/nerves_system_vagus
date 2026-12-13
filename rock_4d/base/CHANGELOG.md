@@ -1,5 +1,75 @@
 # Changelog
 
+## v0.4.0
+
+- nerves_system_br 1.35.5 -> 1.36.1 (Buildroot 2026.08.2 -> 2026.11,
+  Erlang/OTP 29.1.3 -> 29.2). CI and `.tool-versions` use the matching host
+  OTP 29.2 and Elixir 1.20.5. Checked against the 2026.11 sources: every
+  `BR2_` symbol in `nerves_defconfig` still exists, none is in
+  `Config.in.legacy`, and the defconfig resolves to the same options, so it
+  needs no change. The kernel and U-Boot pins, the rkbin make options and the
+  external toolchain (15.3.1) are unchanged. Host tools U-Boot's build uses
+  move: swig 4.1.1 -> 4.5.1 (U-Boot v2027.01-rc1's pylibfdt already has the
+  fix for swig 4.5 dropping the Python 2 macros), setuptools 80.9.0 -> 84.2.1
+  (no `pkg_resources` in v2027.01-rc1, so the new binman workaround option is
+  not needed), pyelftools 0.32 -> 0.33. libopenssl goes 3.6.5 -> 3.5.10
+  (Buildroot returned to the 3.5 series).
+- librknnrt 2.3.2 -> 2.5.0. The library needs the same shared libraries
+  and glibc/libstdc++ symbol versions as 2.3.2. The SDK recommends RKNPU
+  driver >= 0.9.8, the version the vendor kernel ships. `rknn_init_extend`
+  gains a `user_key` pointer (for encrypted models) taken from `reserved`, so
+  the struct grows by 8 bytes: applications must be rebuilt against the new
+  header and zero the struct. The SDK's version table lets a runtime load
+  models up to its own version, so models converted with toolkit 2.3.x should
+  still load, while models converted with toolkit 2.5.0 need this runtime.
+  The README NPU numbers were measured on 2.3.2.
+- aic8800 driver `e9e43ed` -> `5a7b23b5` (radxa-pkg main, 2026-12-09). New
+  upstream patches: a 6.12 build guard (the `set_monitor_channel` signature
+  changed in 6.12.101; this kernel is 6.12.81 and keeps the old one), more USB
+  IDs, an AIC8800DC fix (not this board's chip), a 7.4 build guard and a
+  firmware open through init's filesystem (only on kernels that have
+  `scoped_with_init_fs`). Patches are renumbered to the new upstream order;
+  the fork-local ones are now 0035-0037. `0037` removes the one live
+  `trace_printk` in `aic8800_fdrv`: its `__trace_printk_fmt` section is what
+  makes the kernel print the "DEBUG kernel" notice at module load.
+
+Built and measured 2026-12-13 through the Vagus product layer on this system
+(vagus 0.18.0), with the ROCK 4D updated by OTA:
+
+- Build: the full Buildroot 2026.11 build succeeded first time with no
+  fixes. U-Boot v2027.01-rc1 builds with swig 4.5.1, setuptools 84.2.1,
+  pyelftools 0.33 and Python 3.14.10. Built versions: kernel 6.12.81,
+  busybox 1.38.0, OpenSSL 3.5.10, OTP 29.2 (erts 17.1.3), linux-firmware
+  20261019. The 37-patch aic8800 series applies; the three modules have
+  vermagic 6.12.81 and no `trace_printk` section. `scripts/check-env-config.sh`
+  passes.
+- Board after OTA: firmware validated, kernel 6.12.81, OpenSSL 3.5.10;
+  verified TLS 1.3 HTTPS works; the curve, cipher and hash counts are
+  identical to the previous build.
+- Kernel log: the "NOTICE ... DEBUG kernel" banner from `trace_printk` is
+  gone (22 fewer err-level lines); the rest of the err/warn set is
+  unchanged. No "rx eapol" lines before or after.
+- aic8800: modules load, no firmware-load failures, `wlan0` present, scans
+  return access points, `hci0` up.
+- NPU: the rknpu driver 0.9.8 initialises and librknnrt reports 2.5.0
+  (74ea630ce8).
+- libmali and the GPU device nodes are present; 39-42 °C with the fan idle
+  over a 10-minute soak.
+- Bootloader: `u-boot-rockchip-spi.bin` is the same size (1,632,256 bytes)
+  as v0.3.0's and differs in 118 bytes: the SPL and U-Boot build-date
+  banners, a FIT timestamp, and the hashes derived from them (two
+  idbloader-region SHA-256s were reproduced by hashing; one FIT hash was not
+  independently reproduced). No fwup task writes a bootloader; it reaches the
+  SPI NOR only through `rock4d-bootloader update`, which was not run, so the
+  rebuilt image has not been booted. On a board flashed with the earlier
+  image `rock4d-bootloader status` reports `differ`.
+
+Not tested: WiFi association (the bench board's `wlan0` was not associated
+before the update either) and the Bluetooth data path; `rknn_init` and
+inference (no model or consumer on the bench board), so whether models
+converted with toolkit 2.3.x load on librknnrt 2.5.0 is untried; the rebuilt
+SPI bootloader; any soak longer than 10 minutes.
+
 ## v0.3.0
 
 - Kernel moved from the vendor 6.1 line (`rk-6.1-rkr7.2`, 6.1.172) to the

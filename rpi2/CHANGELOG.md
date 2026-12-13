@@ -12,6 +12,11 @@ follows:
    releases, and Linux kernel updates. They're also made to fix bugs and add
    features to the build infrastructure.
 
+## v0.1.11
+
+* `nerves_system_br` 1.35.5 → 1.36.1: Buildroot 2026.08.2 → 2026.11 and
+  Erlang/OTP 29.1.3 → 29.2.
+
 ## v0.1.10
 
 * Built with toolchain 15.3.1 (was 15.3.0); nerves 1.15.2.

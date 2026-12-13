@@ -3,6 +3,32 @@
 Headings are this target's `VERSION`. Git tags are repo-wide and can differ;
 an entry names its repo tag where it does.
 
+## v0.3.0
+
+Base moves to nerves_system_ha_green v0.3.0.
+
+Built for the first time and validated on hardware on 2026-12-13. The
+firmware (vagus 0.18.0) was installed by OTA. OpenSSL 3.5.10, erts 17.1.3,
+podman 6.2.1, crun 1.31 and netavark 2.1.0 run. Every container that was
+running before the OTA came back with restart count 0 and kept it over a
+10-minute soak. `podman exec` works, TLS 1.3 HTTPS works and the Vagus API
+endpoints return 200. podman 6.2 changes the network section of
+`podman inspect`: `Aliases` now holds only the user alias, and the container name
+and id move to a new `DNSNames` field. In-container name resolution is
+unchanged (seen on bridge-network containers on rpi3_64, rubik_pi3 and
+ha_green).
+
+Kernel 6.12.81, performance governor, and the PCF8563 is the only RTC. The
+sha256 of eMMC LBA 0-63, 64-16383 and 16384-32767 and of both boot
+partitions is identical before the OTA, after it and after the soak.
+
+Not tested: the rebuilt `u-boot.itb` (fresh install only) and
+WiFi/Bluetooth.
+
+* `nerves_system_br` 1.35.5 → 1.36.1: Buildroot 2026.08.2 → 2026.11,
+  Erlang/OTP 29.1.3 → 29.2.
+* podman 6.1.4 → v6.2.1, crun 1.30.1 → 1.31.
+
 ## v0.2.0
 
 Repo tag v0.12.0. Moves base to nerves_system_ha_green v0.2.0: the vendor

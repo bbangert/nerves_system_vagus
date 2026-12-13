@@ -19,6 +19,9 @@ worth reading before touching the package:
    the package replays that series in series-file order. Two patches are
    deliberately skipped because the vendor SDK drop gave some `.c` files
    CRLF endings that the LF patches cannot apply to; neither is needed.
+   `aicbluetooth.c` is converted to LF first instead, because the Linux
+   7.3 firmware-open fix (kernel threads no longer resolve `/lib/firmware`
+   from nullfs) has to apply to it.
 2. **`CONFIG_BLUEDROID` is flipped 1 → 0.** The vendor default exposes an
    Android-HAL character device instead of registering a BlueZ HCI —
    this is the root cause of every public "AIC8800 Bluetooth doesn't work
