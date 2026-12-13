@@ -1,5 +1,86 @@
 # Changelog
 
+## v0.3.0
+
+* `nerves_system_br` 1.35.5 → 1.36.1: Buildroot 2026.08.2 → 2026.11 and
+  Erlang/OTP 29.1.3 → 29.2. `nerves_defconfig` needs no change: all 78
+  symbols it sets or unsets exist in 2026.11, none is in
+  `Config.in.legacy`, and a `make defconfig` against the patched tree
+  resolves each to the requested value (the external toolchain stays 15.3.1;
+  `BR2_TOOLCHAIN_EXTERNAL_GCC_15` is still a valid choice). Of the 91 target and host packages in the build
+  graph, the ones that matter here moved as follows:
+  * GRUB 2.14 → 2.16. Buildroot carries a revert of 2.16's
+    4 GB limit on arm64 EFI allocations (`GRUB_EFI_MAX_USABLE_ADDRESS`), so
+    GRUB allocates as 2.14 did. All builtin modules in
+    `BR2_TARGET_GRUB2_BUILTIN_MODULES_EFI` still exist in 2.16. `bootaa64.efi`
+    is written only by the `complete` task, so an OTA does not replace the
+    GRUB already on a board. 2.16 is built (`bootaa64.efi`, 892,928 bytes)
+    but has not been booted: see "Build and validation" below.
+  * linux-firmware 20260810 → 20261019. Every file this system installs from
+    it is byte-identical, except the RubikPi3 `adsp.mbn` (see the next entry).
+  * libopenssl 3.6.5 → 3.5.10: Buildroot went back to the 3.5 series.
+  * libp11 0.4.20 and libconfuse 3.4. wpa_supplicant 2.12, wireless-regdb,
+    e2fsprogs, busybox, alsa, libyaml, libmd and libbsd are unchanged.
+* **ADSP firmware `ADSP.HT.5.5.c8-00217-KODIAK-1` →
+  `ADSP.HT.5.5.c8-00249.1-KODIAK-1`.** linux-firmware 20261019 moves its RubikPi3 `adsp.mbn` to 00249.1, and the
+  matched-pair check in `package/rubik-pi3-firmware` would otherwise fail the
+  build. `hexagon-dsp-binaries` moves from `2113cae2` to `ec521f11` for the
+  00249.1 shell set (14 files, the same names as the 00217 set; the shell
+  binary carries the 00249.1 build path). The CDSP image is unchanged in
+  linux-firmware, its c3-00134 shell directory is the identical git tree at
+  both pins, and so are the license files. The `armbian/firmware` (CLM blob,
+  NVRAM) and `rubikpi-ai/rubikpi3-firmware` (WiFi firmware, BT patchram) pins
+  stay: the two armbian files have the same blob at its current head, and the
+  vendor pin already is its head. No install path changed.
+* fastrpc 1.0.8 → 1.0.10. The release reworks session tracking (hash tables
+  in place of fixed arrays) and adds domain discovery by scanning
+  `/dev/fastrpc-*`, plus buffer-length validation of DSP replies. The device
+  node names (including `fastrpc-cdsp-secure`), the unsuffixed
+  `libcdsprpc.so`, the autotools build inputs (no new library dependency) and
+  the `DEFAULT_DSP_SEARCH_PATHS` line our `POST_PATCH` hook rewrites are
+  unchanged. The new CMake test suite is not part of the autotools build.
+* CI and `.tool-versions` use Erlang/OTP 29.2 and Elixir 1.20.5, matching
+  `nerves_system_br` 1.36.1.
+* **Build and validation (2026-12-13).** Measured through the
+  `nerves_system_vagus` product layer built from this tree (its 0.18.0
+  agent flavor), on a RUBIK Pi 3 updated by A/B OTA and reached over WiFi.
+  * Build: the full Buildroot 2026.11 build succeeded on the first run with
+    no fixes; the matched-pair check in `package/rubik-pi3-firmware` and
+    legal-info passed. Built versions: kernel 7.3.8 (unchanged), GRUB 2.16,
+    linux-firmware 20261019, fastrpc 1.0.10, busybox 1.38.0, OpenSSL 3.5.10,
+    Erlang/OTP 29.2 (erts 17.1.3). The installed ADSP shells are
+    byte-identical to the 00249.1 shell set; `cdsp.mbn` and the CDSP shells
+    are 00134.
+  * Boot and userland on the board: the new firmware validated; the kernel
+    is 7.3.8; OpenSSL is 3.5.10 and verified TLS 1.3 HTTPS works, with
+    curve, cipher and hash counts identical to the previous build. The
+    `dmesg` error and warning line set is unchanged from the previous
+    build.
+  * ADSP `ADSP.HT.5.5.c8-00249.1-KODIAK-1` (`adsp.mbn`, 12,705,340 bytes)
+    boots: remoteproc reports the adsp "is now up" about 0.1 s after load
+    and keeps it running through a 10-minute soak with no fatal, crash or
+    recovery lines. `fastrpc_test -d 0 -U 0` (ADSP, signed PD) passes 3/3;
+    that invocation was not run against the previous ADSP, so there is no
+    baseline for it. `fastrpc_test -d 0` with the default unsigned PD fails
+    with 0x80000600 before and after the update, because no unsigned ADSP
+    shell is shipped. CDSP `fastrpc_test` passes 3/3 before and after, and
+    `fastrpc-healthcheck` output is identical.
+  * WiFi (brcmfmac) re-associated to the same AP after the update with
+    WPA2-PSK / CCMP, `wpa_state=COMPLETED`, and a lease and internet
+    within 14 s of boot, with wpa_supplicant linked against OpenSSL 3.5.10.
+  * USB: the Renesas uPD720201 (bound to `xhci-pci-renesas`) and the
+    AX88179B behind it enumerate as before, with the same "xHCI HW not
+    ready after 5 sec" warning before and after. Bluetooth `hci0`
+    (BCM4345C5) comes up and the GPU nodes are present.
+  * **Not tested:** GRUB 2.16 booting. An OTA writes only the 1 KB `grubenv`
+    to the ESP; `bootaa64.efi` and `grub.cfg` are written only by the
+    `complete` task, and no fresh flash was done, so the GRUB on the test
+    board is the one it already had. The release ships on that basis.
+    Also not tested: the fastrpc 1.0.10 daemon exit-instead-of-retry
+    behaviour (no `cdsprpcd`/`adsprpcd` ran on the test board, before or
+    after), WPA3, Ethernet link (no cable), Bluetooth pairing or scanning,
+    and anything longer than the 10-minute soak.
+
 ## v0.2.0
 
 * **Kernel: Qualcomm qcom-next `qcom-next-7.3-rc4-20261014` → mainline
