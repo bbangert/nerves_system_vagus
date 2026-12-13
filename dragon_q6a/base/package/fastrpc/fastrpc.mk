@@ -30,7 +30,7 @@
 #
 ################################################################################
 
-FASTRPC_VERSION = 1.0.8
+FASTRPC_VERSION = 1.0.10
 FASTRPC_SITE = $(call github,qualcomm,fastrpc,v$(FASTRPC_VERSION))
 FASTRPC_LICENSE = BSD-3-Clause
 FASTRPC_LICENSE_FILES = LICENSE.txt
