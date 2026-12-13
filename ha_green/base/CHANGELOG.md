@@ -1,5 +1,58 @@
 # Changelog
 
+## 0.3.0
+
+- Built against nerves_system_br 1.36.1 (Buildroot 2026.11, Erlang/OTP 29.2),
+  up from 1.35.5 (Buildroot 2026.08.2, OTP 29.1.3). CI and `.tool-versions`
+  use OTP 29.2 and Elixir 1.20.5. The full system builds without changes:
+  kernel 6.12.81, U-Boot 2026.04, busybox 1.38.0, OpenSSL 3.5.10, OTP 29.2
+  (erts 17.1.3) and linux-firmware 20261019.
+- No change to the U-Boot tarball, patches, config or blobs, the kernel
+  tarball, `fwup.conf`, `fwup_include` or the partition layout; `fwup.conf` and
+  `fwup_include` are byte-identical to 0.2.0, and the firmware's upgrade tasks
+  match the previous release's after normalising versions and resource hashes.
+  `nerves_defconfig` resolves under 2026.11 with no renamed or removed symbol
+  and the same package set, plus the new default-on
+  `BR2_PACKAGE_LIBOPENSSL_ENABLE_TLS_DEPRECATED_EC`. Buildroot's U-Boot
+  package, its host tools and the `rockchip-rkbin` package (not used here;
+  the committed blobs are) change nothing that selects different U-Boot code.
+- A U-Boot-only Buildroot build of the same sources under 2026.08.2 is
+  byte-identical to the 0.2.0 `u-boot.itb`. Under 2026.11 it differs in 45
+  bytes: Buildroot's reproducible-build timestamp (the FIT header time, the
+  build date in the version banner) and the one FIT hash that covers that
+  banner. `scripts/check-fit.sh` accepts both. The `u-boot.itb` of the full
+  2026.11 system build (1,127,936 bytes, sha256
+  `16049f5fba6226ae36d44807772cd4d95bde469d96bed883b42e949dd98a3fdc`) is
+  byte-identical to the U-Boot-only 2026.11 build, so it has the same 45-byte
+  difference from 0.2.0's.
+- Host-side changes in the U-Boot build are pyelftools 0.33, pylibfdt
+  1.7.2.post2, setuptools 84.2.1 and PyYAML 6.0.4; OpenSSL goes from 3.6.5 to
+  3.5.10 (a downgrade to the 3.5 series), including on the target.
+
+Measured on 2026-12-13, through the nerves_system_vagus product layer built
+from this system (vagus 0.18.0), on a Home Assistant Green with the system
+installed on the eMMC, updated by OTA:
+
+- Build checks: `scripts/check-fit.sh`, `scripts/check-no-loader-binaries.sh`
+  and `scripts/check-kernel-config.sh` pass on the build;
+  `scripts/check-loader-area.sh` passes on the resulting firmware (upgrade,
+  install and provision traces write nothing below 8 MiB); `scripts/test-guards.sh`
+  behaved as expected on all 256 checks, with 1 skipped (the `io_uring_setup`
+  strace row, which the build container refuses with EPERM).
+- The OTA wrote nothing to the bootloader regions: the sha256 of eMMC LBA
+  0-63, LBA 64-16383, LBA 16384-32767 and both eMMC boot partitions was
+  identical before the OTA, after it, and after a 10-minute soak.
+- After the OTA the firmware validated and the board ran kernel 6.12.81 with
+  the `performance` cpufreq governor and the PCF8563 as the only RTC. OpenSSL
+  3.5.10 made verified TLS 1.3 HTTPS requests, with curve, cipher and hash
+  counts identical to the previous build. The dmesg error/warning set
+  (57 lines) and the loaded modules were identical to the previous build.
+- Not tested: booting the rebuilt `u-boot.itb`. The OTA does not write it, so
+  the board still ran the U-Boot it already had; the new image reaches a board
+  only through a fresh install. Also not exercised: WiFi and Bluetooth (the
+  board was on Ethernet, with no hci controller attached), and anything past
+  the 10-minute soak.
+
 ## 0.2.0
 
 - Kernel moved from the vendor 6.1 line (`rk-6.1-rkr7.2`, 6.1.172) to the
