@@ -5,7 +5,7 @@ config BR2_PACKAGE_LIBRKNNRT
 	depends on BR2_INSTALL_LIBSTDCPP
 	help
 	  Rockchip RKNN runtime (librknnrt.so) for the RK3576 NPU,
-	  v2.3.2, matching the in-kernel RKNPU driver (0.9.8). Provides
+	  v2.5.0, matching the in-kernel RKNPU driver (0.9.8). Provides
 	  the rknn_api/rknn_matmul_api C interface that application-side
 	  NIFs or ports link against; models are built on a host with the
 	  rknn-toolkit2 Python tools.

@@ -1,5 +1,74 @@
 # Changelog
 
+## 0.3.0
+
+- nerves_system_br 1.35.5 -> 1.36.1 (Buildroot 2026.08.2 -> 2026.11,
+  Erlang/OTP 29.1.3 -> 29.2). CI and `.tool-versions` use the matching host
+  OTP 29.2 and Elixir 1.20.5. The kernel, U-Boot and bootloader pins and the
+  partition layout are unchanged.
+- Every `nerves_defconfig` symbol still exists in Buildroot 2026.11 and
+  keeps its value (none is legacy), so the U-Boot, binman and rkbin options
+  need no change; the Nerves patch set applies; this system carries no
+  Buildroot package patches. Buildroot's `libopenssl` goes back from 3.6.5 to
+  3.5.10, host and target.
+- librknnrt 2.3.2 -> 2.5.0. The RKNPU driver stays 0.9.8, which is what the
+  2.5.0 documentation recommends (2.3.2 recommended 0.9.2). `rknn_api.h`
+  gains `rknn_init_extend.user_key` (an 8-byte-larger struct) and three
+  encryption error codes, so application code that calls `rknn_init` with
+  `rknn_init_extend` must be rebuilt against it and zero the struct. Rockchip
+  asks for the toolkit and runtime to be updated together. Same library
+  dependencies and glibc symbol version (2.17) as 2.3.2.
+- Not moved: the WQ9201S driver pin is already the tip of Seeed's
+  `deb_source` branch, and libmali g29p1 is already the newest G52 blob in
+  `libmali-next`.
+
+### 0.3.0 build and validation
+
+Measured 2026-12-13 through the nerves_system_vagus product layer built from
+this branch (vagus 0.18.0), on the module devkit with an RK1820 card, updated
+by OTA.
+
+Built, full Buildroot 2026.11 build, first time and with no fixes: kernel
+6.12.81, U-Boot 2027.01-rc3, busybox 1.38.0, OpenSSL 3.5.10, Erlang/OTP 29.2
+(erts 17.1.3), eudev 3.2.15, BlueZ 5.87 (was 5.86), linux-firmware 20261019.
+librknnrt reports 2.5.0 (74ea630ce8@2026-09-30). The WQ9201S firmware and
+libmali g29p1 file lists are identical to 0.2.0.
+
+Bootloader images: `idbloader.img` (192,512 bytes) and `u-boot.itb`
+(1,031,680 bytes) keep their sizes and differ from 0.2.0's in 73 and 45 bytes
+respectively: two 32-byte runs plus a few scattered bytes each, consistent
+with the build-date banner (Nov 17 to Dec 03) and digests over it. That cause
+is inferred; the hashes were not reproduced. `uboot-env.bin`, the dtb, the
+extlinux configs, `fwup.conf` and `fwup_include` are byte-identical to 0.2.0.
+Only the `complete` task writes `idbloader.img` and `u-boot.itb`; the upgrade
+tasks do not, so an OTA leaves a board's bootloader alone. The rebuilt
+bootloader images have not been booted (no fresh flash was done).
+
+On the board after the OTA:
+
+- Firmware validated; kernel 6.12.81. OpenSSL 3.5.10 with verified TLS 1.3
+  HTTPS working and curve, cipher and hash counts identical to the previous
+  build.
+- The dmesg error and warning set is unchanged (118 lines against 119); the
+  one line that is gone is a Bluetooth opcode failure that had appeared
+  minutes after the old boot.
+- `/dev` permissions for input, snd, dri, dma_heap, net, and the tty, rtc,
+  watchdog, i2c and mmcblk nodes are snapshot-identical before and after
+  (eudev's larger rule set changed nothing observed). The same three sound
+  cards are present (`es8311`, `hdmi0`, `dp0`).
+- WQ9201S: `wlan0` is present and `hci0` is up via `btattach`; driver
+  2.2.3.94. WiFi association was not tested (no network was configured).
+- RK1820 card: PCI `1d87:182a` at 5.0 GT/s x1 before, after and across a
+  10-minute soak. Its own RKNN3 stack, shipped with the card's app and not
+  this system's librknnrt, runs a MobileNetV2 test with the same timings
+  before and after.
+- `rknpu` driver 0.9.8 is unchanged.
+
+Not tested: nothing loaded the host `librknnrt.so` 2.5.0, so no `rknn_init`
+or inference was run and whether models converted with 2.3.x still load is
+unchecked. The soak was 10 minutes only. HDMI and GPU rendering were not
+exercised. The bootloader images were not booted from a fresh flash.
+
 ## 0.2.0
 
 - Kernel moved from the vendor 6.1 line (`rk-6.1-rkr7.2`, 6.1.172) to the
