@@ -14,7 +14,7 @@ with [base/README.md](base/README.md).
 
 | Feature | Description |
 | --- | --- |
-| Containers | podman 6.1.4 + netavark (nftables) + cgroup v2 |
+| Containers | podman 6.2.1 + netavark (nftables) + cgroup v2 |
 | Bluetooth userspace | D-Bus, BlueZ (`bluetoothctl`, `btmon`, `btmgmt`, `btattach`, `hciattach`, `hciconfig`/`hcitool`), bluez-alsa (A2DP source, SBC); kernel side in `linux-bluetooth.config` |
 | btattach fix | `patches/bluez5_utils/`: BlueZ 5.86 built against glibc 2.42 or newer sets a garbage baud rate in `btattach` |
 | Memory tuning | `linux-memory.config` (swap/reclaim, `PANIC_TIMEOUT=10`) and `/etc/sysctl.conf` |
