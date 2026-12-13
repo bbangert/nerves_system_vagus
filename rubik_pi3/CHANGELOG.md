@@ -2,8 +2,27 @@
 
 ## v0.8.0
 
-Base moves to nerves_system_rubik_pi3 v0.3.0. Not yet built or
-hardware-validated.
+Base moves to nerves_system_rubik_pi3 v0.3.0.
+
+Built for the first time and validated on hardware on 2026-12-13. The
+firmware (vagus 0.18.0) was installed by OTA. OpenSSL 3.5.10, erts 17.1.3,
+podman 6.2.1, crun 1.31 and netavark 2.1.0 run. Every container that was
+running before the OTA came back with restart count 0 and kept it over a
+10-minute soak. `podman exec` works, TLS 1.3 HTTPS works and the Vagus API
+endpoints return 200. podman 6.2 changes the network section of
+`podman inspect`: `Aliases` now holds only the user alias, and the container name
+and id move to a new `DNSNames` field. In-container name resolution is
+unchanged (seen on bridge-network containers on rpi3_64, rubik_pi3 and
+ha_green).
+
+WiFi re-associated with WPA2-PSK on OpenSSL 3.5.10 within 14 s of boot. ADSP
+00249.1 boots and stays up; `fastrpc_test` passes 3/3 on the signed-PD ADSP
+and 3/3 on the CDSP. The agent containers and the persisted agent state are
+intact. The Renesas xHCI controller and the AX88179B enumerate, and `hci0`
+is up.
+
+Not tested: GRUB 2.16 boot (the OTA writes only grubenv), WPA3, the Ethernet
+link and the fastrpc daemons.
 
 * `nerves_system_br` 1.35.5 → 1.36.1: Buildroot 2026.08.2 → 2026.11,
   Erlang/OTP 29.1.3 → 29.2.

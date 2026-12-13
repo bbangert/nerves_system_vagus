@@ -77,6 +77,7 @@ Board rows are in `base/docs/validation.md`.
 
 | Gate | Status |
 | --- | --- |
+| podman 6.2.1, as shipped | **proven** 2026-12-13 (netavark 2.1.0, crun 1.31; firmware vagus 0.18.0 installed by OTA): the agent containers came back with restart count 0 and kept it over a 10-minute soak, `podman exec` works, TLS 1.3 HTTPS works, bridge-network name resolution unchanged |
 | podman containers | **proven** 2026-10-23 (podman 6.1.4, netavark 2.1.0, crun 1.30.1, conmon 2.1.8, catatonit 0.2.1): `hello-world` (arm64v8) and an alpine container reaching the internet over the default netavark bridge |
 | BT userspace | controller powers on under BlueZ 5.79 and discovers devices, bluetoothd + dbus started by hand; Improv pending |
 | Home Assistant stack | pending |
