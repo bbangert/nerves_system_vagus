@@ -4,7 +4,7 @@
 #
 ################################################################################
 
-LIBRKNNRT_VERSION = 2.3.2
+LIBRKNNRT_VERSION = 2.5.0
 LIBRKNNRT_BASE = https://github.com/airockchip/rknn-toolkit2/raw/v$(LIBRKNNRT_VERSION)/rknpu2/runtime/Linux/librknn_api
 LIBRKNNRT_SITE = $(LIBRKNNRT_BASE)/aarch64
 LIBRKNNRT_SOURCE = librknnrt.so
