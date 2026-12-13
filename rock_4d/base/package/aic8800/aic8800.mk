@@ -4,18 +4,20 @@
 #
 ################################################################################
 
-# Tag 5.0+git20260123.5f7be68d-10 (2026-10-12). 0001-0029 mirror the
-# debian/patches from the same tag in series order; they carry
-# kernel-version guards internally, so the full series is safe (and is
-# exactly what Radxa's dkms deb applies on every kernel). Two of them
-# (0006/0020) are regenerated with CRLF-correct context: some vendor
-# sources are CRLF, upstream's patch contexts are LF, and GNU patch
-# refuses the mismatch. Same changes, byte-exact context. Upstream
-# patches that are themselves CRLF throughout (e.g. 0017) apply as-is:
-# GNU patch strips their CRs. 0030 and 0031 are fork-local, not in
-# radxa-pkg's series: 0030 NUL-terminates the SDIO get_fw_path override
-# copy, 0031 puts the "rx eapol" print behind the driver's debug level.
-AIC8800_VERSION = e9e43ed79c50483080e9bcdfb08caeeb869d7191
+# Upstream main at 2026-12-09, four commits past tag
+# 5.0+git20260123.5f7be68d-11. 0001-0034 mirror the debian/patches from the
+# same commit in series order; they carry kernel-version guards internally,
+# so the full series is safe (and is exactly what Radxa's dkms deb applies on
+# every kernel). Three of them (0006/0022/0034) are regenerated with
+# CRLF-correct context: some vendor sources are CRLF, upstream's patch
+# contexts are LF, and GNU patch refuses the mismatch. Same changes,
+# byte-exact context. Upstream patches that are themselves CRLF throughout
+# (e.g. 0019) apply as-is: GNU patch strips their CRs. 0035-0037 are
+# fork-local, not in radxa-pkg's series: 0035 NUL-terminates the SDIO
+# get_fw_path override copy, 0036 puts the "rx eapol" print behind the
+# driver's debug level, 0037 drops a stray trace_printk, whose mere presence
+# makes the kernel print its "DEBUG kernel" banner when aic8800_fdrv loads.
+AIC8800_VERSION = 5a7b23b5e0b4f984718dedfa92bb4d85fa94be73
 AIC8800_SITE = $(call github,radxa-pkg,aic8800,$(AIC8800_VERSION))
 # The kernel modules declare MODULE_LICENSE("GPL") (GPL-2.0-or-later);
 # radxa-pkg's repository-level LICENSE (their packaging) is GPL-3.0.
