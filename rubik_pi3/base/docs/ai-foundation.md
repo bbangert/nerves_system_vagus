@@ -12,7 +12,7 @@ in [validation.md](validation.md)):
 - **Firmware** (`/lib/firmware/qcom/...`, installed by
   `package/rubik-pi3-firmware`): a board-native ADSP pair from upstream
   linux-firmware (`qcom/qcs6490/Thundercomm/RubikPi3/adsp.mbn` =
-  `ADSP.HT.5.5.c8-00217-KODIAK-1`, with matching fastrpc shells), and a
+  `ADSP.HT.5.5.c8-00249.1-KODIAK-1`, with matching fastrpc shells), and a
   generic CDSP pair (`qcom/qcs6490/cdsp.mbn` = `CDSP.HT.2.5.c3-00134-KODIAK-1`,
   since no Rubik Pi 3 CDSP set exists upstream). Adreno GMU/SQE/zap
   (`a660_*`) and Venus (`vpu-2.0/venus.mbn`) firmware come from the same
@@ -22,7 +22,7 @@ in [validation.md](validation.md)):
   between sets). fastrpc's built-in search path is patched to include
   both, `cdsp/` first; ADSP-domain processes should set
   `ADSP_LIBRARY_PATH` explicitly.
-- **fastrpc userspace** (v1.0.8): `libcdsprpc.so`/`libadsprpc.so`, the
+- **fastrpc userspace** (v1.0.10): `libcdsprpc.so`/`libadsprpc.so`, the
   `adsprpcd`/`cdsprpcd` daemons in `/usr/sbin`, `fastrpc_test` (+ v68 test
   skels) and `fastrpc-healthcheck` in `/usr/bin`. `fastrpc-healthcheck`
   can't confirm modules here: it expects meta-qcom's `/usr/share/qcom`

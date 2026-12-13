@@ -40,11 +40,13 @@
 # fastrpc_shell_* binaries for that domain must carry the same
 # QC_IMAGE_VERSION_STRING (the shell dir is named after it).
 #
-# ADSP pair: hexagon-dsp-binaries ships a RubikPi3 board dir whose single
-# shell set matches the linux-firmware RubikPi3 adsp.mbn exactly --
+# ADSP pair: hexagon-dsp-binaries ships a RubikPi3 board dir with one shell
+# set per ADSP release; the set named like the linux-firmware RubikPi3
+# adsp.mbn is the match. linux-firmware moves that image between releases, so
+# on every linux-firmware bump re-check the pair and ADSP_LIBS --
 #
-#   qcom/qcs6490/Thundercomm/RubikPi3/adsp.mbn = ADSP.HT.5.5.c8-00217-KODIAK-1
-#   qcs6490/Thundercomm/RubikPi3/ADSP.HT.5.5.c8-00217-KODIAK-1/  (shells)
+#   qcom/qcs6490/Thundercomm/RubikPi3/adsp.mbn = ADSP.HT.5.5.c8-00249.1-KODIAK-1
+#   qcs6490/Thundercomm/RubikPi3/ADSP.HT.5.5.c8-00249.1-KODIAK-1/  (shells)
 #
 # CDSP pair: the DTS asks for the GENERIC image, and there is no RubikPi3
 # CDSP dir upstream, so this is the generic c3 line the Q6A bring-up proved
@@ -106,7 +108,7 @@
 #
 ################################################################################
 
-RUBIK_PI3_FIRMWARE_VERSION = 2113cae26e994948ffc871d29f6206631ee2fc81
+RUBIK_PI3_FIRMWARE_VERSION = ec521f11f9be79f0813dc04aab6a9d8dc21f3d53
 RUBIK_PI3_FIRMWARE_SITE = $(call github,linux-msm,hexagon-dsp-binaries,$(RUBIK_PI3_FIRMWARE_VERSION))
 RUBIK_PI3_FIRMWARE_LICENSE = Qualcomm firmware license, MIT, Broadcom bcm43xx firmware license
 RUBIK_PI3_FIRMWARE_LICENSE_FILES = LICENSE.qcom LICENSE.qcom-2 LICENSE.MIT
@@ -136,7 +138,7 @@ RUBIK_PI3_FIRMWARE_LF_DIR = $(BUILD_DIR)/linux-firmware-$(LINUX_FIRMWARE_VERSION
 RUBIK_PI3_FIRMWARE_FW_DIR = $(TARGET_DIR)/lib/firmware
 RUBIK_PI3_FIRMWARE_RP3_DIR = $(RUBIK_PI3_FIRMWARE_LF_DIR)/qcom/qcs6490/Thundercomm/RubikPi3
 RUBIK_PI3_FIRMWARE_CDSP_LIBS = $(@D)/qcm6490/Thundercomm/RB3gen2/CDSP.HT.2.5.c3-00134-KODIAK-1
-RUBIK_PI3_FIRMWARE_ADSP_LIBS = $(@D)/qcs6490/Thundercomm/RubikPi3/ADSP.HT.5.5.c8-00217-KODIAK-1
+RUBIK_PI3_FIRMWARE_ADSP_LIBS = $(@D)/qcs6490/Thundercomm/RubikPi3/ADSP.HT.5.5.c8-00249.1-KODIAK-1
 
 # board_type brcmfmac derives from the live DT's first root compatible.
 RUBIK_PI3_FIRMWARE_BOARD_TYPE = thundercomm,rubikpi3

@@ -11,7 +11,9 @@ nerves_system_br 1.35.3 / toolchain 15.3.1 (v0.6.0 there, v0.1.0 here) and
 then 1.35.5 (Buildroot 2026.08.2, Erlang/OTP 29.1.3) and the move to
 mainline 7.3.8 were booted on hardware on 2026-12-08; only what the
 "Mainline 7.3.8 boot" section lists was re-observed, and every other proof date
-is for the older line.
+is for the older line. The 1.36.1 move (Buildroot 2026.11) was built and booted
+by OTA on 2026-12-13; the "Buildroot 2026.11 build and boot" section lists what
+was and was not checked, and GRUB 2.16 was not boot-tested.
 
 The tables are kept as recorded. Rows about podman and the Home Assistant
 stack exercised that product's layer on top of this system; this system
@@ -64,6 +66,43 @@ inference, CDSP thermal cooling (mainline lacks qcom-next's cooling patch) and
 UFS boot. The Venus and GPU re-runs also cover patches 0005-0007, which have
 only been compiled.
 
+## Buildroot 2026.11 build and boot (2026-12-13)
+
+Measured through the `nerves_system_vagus` product layer built from this
+system (its 0.18.0 agent flavor), on a RUBIK Pi 3 updated by A/B OTA and
+reached over WiFi. The soak was 10 minutes.
+
+Built: the full Buildroot 2026.11 build (nerves_system_br 1.36.1)
+succeeded first time with no fixes; the matched-pair check and legal-info
+passed. Kernel 7.3.8, GRUB 2.16 (`bootaa64.efi`, 892,928 bytes),
+linux-firmware 20261019, fastrpc 1.0.10, busybox 1.38.0, OpenSSL 3.5.10,
+Erlang/OTP 29.2 (erts 17.1.3). The installed ADSP shells are byte-identical
+to the 00249.1 shell set; `cdsp.mbn` and the CDSP shells are 00134.
+
+On the board after the OTA:
+
+| Check | Result |
+| --- | --- |
+| Firmware / kernel / OpenSSL | firmware validated; kernel 7.3.8; OpenSSL 3.5.10; verified TLS 1.3 HTTPS works; curve, cipher and hash counts identical to the previous build |
+| ADSP 00249.1 | `adsp.mbn` (12,705,340 bytes) boots; remoteproc "is now up" about 0.1 s after load; stays running through the soak with no fatal, crash or recovery lines |
+| ADSP fastrpc | `fastrpc_test -d 0 -U 0` (signed PD) 3/3; no baseline of that invocation on the 00217 ADSP. `fastrpc_test -d 0` (default unsigned PD) fails identically before and after (0x80000600): no unsigned ADSP shell is shipped |
+| CDSP fastrpc | `fastrpc_test` 3/3 before and after; `fastrpc-healthcheck` output identical |
+| WiFi (brcmfmac) | re-associated to the same AP: WPA2-PSK / CCMP, `wpa_state=COMPLETED`, lease and internet within 14 s of boot, wpa_supplicant linked against OpenSSL 3.5.10 |
+| USB | uPD720201 bound to `xhci-pci-renesas` and the AX88179B behind it enumerate as before, with the same "xHCI HW not ready after 5 sec" warning before and after |
+| Bluetooth / GPU | `hci0` up (BCM4345C5); GPU nodes present |
+| `dmesg` | error and warning line set unchanged from the previous build |
+
+Not tested:
+
+- **GRUB 2.16 is shipped but not boot-tested.** An OTA writes only the 1 KB
+  `grubenv` to the ESP. `bootaa64.efi` and `grub.cfg` are written only by
+  the `complete` task, and no fresh flash was done, so the board still ran
+  the GRUB it already had.
+- fastrpc 1.0.10's exit-instead-of-retry behaviour: no `cdsprpcd` or
+  `adsprpcd` ran on the board, before or after.
+- WPA3, Ethernet link (no cable), Bluetooth pairing or scanning, and
+  anything longer than the 10-minute soak.
+
 ## VERSIONS (target stack, device-validated 2026-10-23 on qcom-next)
 
 | Component | Version | Notes |
@@ -71,15 +110,15 @@ only been compiled.
 | Boot firmware | Thundercomm `BOOT.MXF.1.0.c1-00364-KODIAKLA-1` (XBL + UEFI 6.0.250904) on UFS LUNs 1-6 | not written by Nerves; provides the (unused-by-default) firmware DT |
 | Kernel | Shipped now: mainline **7.3.8** + 5 patches (`patches/linux/`); booted 2026-12-08. The proofs in this file were taken on Qualcomm **qcom-next** tag `qcom-next-7.3-rc4-20261014` (7.3.0-rc4) | qcom-next is the kernel meta-qcom builds for QCS6490 (`linux-qcom-next`, same pin). `0003` is the SoC-generic qmp-ufs HS-G4 PHY init table (sc7280) from Radxa's kernel tree; `0004` sets `aspm-no-l1ss` on the M.2 port. Neither is in mainline or qcom-next. `0005`-`0007` are qcom-next's arm-smmu interconnect vote, the kodiak Adreno SMMU `interconnects` and Venus `dma-coherent`; built, not yet run on hardware |
 | Devicetree | in-tree `qcom/qcs6490-thundercomm-rubikpi3.dtb` (mainline 7.3.8 now; qcom-next's on the 2026-10-23 proofs) | loaded by GRUB from the active slot |
-| GRUB | 2.14 (Buildroot 2026.08.2; 2.12 on the 2026-10-23 proofs), arm64-efi | builtin modules incl. `squash4`, `loadenv`, `fdt`, `regexp` |
-| Buildroot | 2026.08.2 via nerves_system_br 1.35.5 | Erlang/OTP 29.1.3; booted 2026-12-08. The 2026-10-23 proofs ran on 2026.05.2 via nerves_system_br 1.34.4, OTP 29.0.6 |
+| GRUB | Shipped now: 2.16 (Buildroot 2026.11), built 2026-12-13 but not boot-tested (an OTA does not write `bootaa64.efi`). Booted 2026-12-08: 2.14; 2.12 on the 2026-10-23 proofs. arm64-efi | builtin modules incl. `squash4`, `loadenv`, `fdt`, `regexp` |
+| Buildroot | Shipped now: 2026.11 via nerves_system_br 1.36.1 (Erlang/OTP 29.2), built and booted by OTA 2026-12-13. Previously booted 2026-12-08: 2026.08.2 via 1.35.5, OTP 29.1.3. The 2026-10-23 proofs ran on 2026.05.2 via nerves_system_br 1.34.4, OTP 29.0.6 |
 | Toolchain | `aarch64-nerves-linux-gnu` 15.3.1 (glibc); 15.3.0 on the 2026-10-23 proofs | `-march=armv8.2-a` |
-| linux-firmware | 20260810 (Buildroot pin; 20260410 on the 2026-10-23 proofs) | source for Adreno/Venus/GENI/CDSP blobs |
+| linux-firmware | Shipped now: 20261019 (Buildroot pin), built and booted 2026-12-13. 20260810 booted 2026-12-08; 20260410 on the 2026-10-23 proofs | source for Adreno/Venus/GENI/CDSP blobs |
 | CDSP firmware | `qcom/qcs6490/cdsp.mbn` = **CDSP.HT.2.5.c3-00134-KODIAK-1** | matched pair with shells below; same generic set the Q6A port validated |
 | CDSP shells/skels | hexagon-dsp-binaries `qcm6490/Thundercomm/RB3gen2/CDSP.HT.2.5.c3-00134-KODIAK-1` | → `/usr/lib/dsp/cdsp` |
-| ADSP firmware | `qcom/qcs6490/Thundercomm/RubikPi3/adsp.mbn` = **ADSP.HT.5.5.c8-00217-KODIAK-1** | board-native pair (upstream linux-firmware ships a RubikPi3 board dir) |
-| ADSP shells | hexagon-dsp-binaries `qcs6490/Thundercomm/RubikPi3/ADSP.HT.5.5.c8-00217-KODIAK-1` | → `/usr/lib/dsp/adsp` |
-| fastrpc userspace | v1.0.8 (qualcomm/fastrpc) | search path patched to `/usr/lib/dsp/{cdsp,adsp}` |
+| ADSP firmware | `qcom/qcs6490/Thundercomm/RubikPi3/adsp.mbn` = **ADSP.HT.5.5.c8-00249.1-KODIAK-1** shipped now, booted 2026-12-13 (ADSP signed-PD `fastrpc_test` 3/3); **ADSP.HT.5.5.c8-00217-KODIAK-1** on every proof here | board-native pair (upstream linux-firmware ships a RubikPi3 board dir) |
+| ADSP shells | hexagon-dsp-binaries `qcs6490/Thundercomm/RubikPi3/ADSP.HT.5.5.c8-00249.1-KODIAK-1` (00217 on the proofs) | → `/usr/lib/dsp/adsp` |
+| fastrpc userspace | Shipped now: v1.0.10, built and run 2026-12-13 (`fastrpc_test` only, no daemons); v1.0.8 on the proofs (qualcomm/fastrpc) | search path patched to `/usr/lib/dsp/{cdsp,adsp}` |
 | QAIRT | — not shipped (user-provisioned to `/data/qairt`); **2.47.0.260601 validated on this system** | `lib/aarch64-oe-linux-gcc11.2` → `/data/qairt/lib`, `lib/hexagon-v68/unsigned` → `/data/qairt/dsp`; HTP validator PASS and a context-binary graph run, 2026-10-23 |
 | Venus firmware | `qcom/vpu-2.0/venus.mbn` (= `vpu/vpu20_p1.mbn`) | |
 | WiFi/BT firmware | brcmfmac43456-sdio.{bin,clm_blob} + board NVRAM (armbian/vendor pins), BCM4345C5.hcd (vendor pin) | installed by `package/rubik-pi3-firmware` |
