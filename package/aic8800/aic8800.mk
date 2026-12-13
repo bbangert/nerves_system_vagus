@@ -4,11 +4,13 @@
 #
 # Out-of-tree driver for the Q6A's onboard AIC8800D80 WiFi 6 + BT 5.4
 # module (Quectel FCU760K, USB a69c:8d80), from Radxa's official
-# packaging of the Aicsemi vendor SDK. Pinned to the commit that ships
-# deb release 5.0+git20260123.5f7be68d-9, whose series carries the 7.2
-# and 7.3 build fixes (-7's stops at 7.1 and fails on 7.2's cfg80211
-# remain_on_channel signature and strncpy removal). Keep in lockstep
-# with package/aic8800-firmware (same repo, same commit).
+# packaging of the Aicsemi vendor SDK. Pinned to an untagged commit after
+# deb release 5.0+git20260123.5f7be68d-11 because the newest release
+# lacks fix-linux-7.3-usb-firmware-init-fs.patch: Linux 7.3 roots kernel
+# threads at nullfs, so the vendor's filp_open("/lib/firmware/...") fails
+# whenever the probe runs in a kthread (the 8d81 re-enumeration is probed
+# from the USB hub thread). Keep in lockstep with package/aic8800-firmware
+# (same repo, same commit).
 #
 # Builds THREE modules, mirroring upstream's debian/aic8800-usb-dkms.dkms
 # exactly (two kbuild dirs):
@@ -40,6 +42,11 @@
 #   fix-Lower-the-debugging-log-level.patch -- cosmetic dmesg
 #     verbosity reduction (LOGERROR-only); vendor default log level
 #     stays, which is noisier but harmless.
+#
+# aicbluetooth.c is CRLF too, but fix-linux-7.3-usb-firmware-init-fs.patch
+# is required, so that one file is converted to LF before the series
+# runs. No other replayed patch touches it, and the compiler does not
+# care.
 #
 # Re-check both skips on every version bump: if upstream refreshes
 # them (or normalizes line endings), prefer dropping the skip over
@@ -79,7 +86,7 @@
 #
 ################################################################################
 
-AIC8800_VERSION = d13d07963cd15d731e2895e8288a04cca6152ac9
+AIC8800_VERSION = 5a7b23b5e0b4f984718dedfa92bb4d85fa94be73
 AIC8800_SITE = $(call github,radxa-pkg,aic8800,$(AIC8800_VERSION))
 AIC8800_LICENSE = GPL-2.0 (driver source), GPL-3.0+ (packaging)
 AIC8800_LICENSE_FILES = LICENSE debian/copyright
@@ -96,12 +103,19 @@ AIC8800_MODULE_SUBDIRS = \
 
 AIC8800_BTUSB_H = src/USB/driver_fw/drivers/aic_btusb/aic_btusb.h
 
+AIC8800_BLUETOOTH_C = src/USB/driver_fw/drivers/aic8800/aic_load_fw/aicbluetooth.c
+
+define AIC8800_NORMALIZE_AICBLUETOOTH_EOL
+	$(SED) 's/\r$$//' $(@D)/$(AIC8800_BLUETOOTH_C)
+endef
+AIC8800_POST_PATCH_HOOKS += AIC8800_NORMALIZE_AICBLUETOOTH_EOL
+
 # Replay Radxa's quilt series in series-file order (order matters: the
 # kernel-compat patches build on one another; alphabetical APPLY_PATCHES
 # would misorder them). Skips per the header comment; -f so a partial
 # apply can never be mistaken for success; --fuzz=0 so context drift
 # fails the build instead of being silently absorbed (the point of this
-# hook is to reproduce the vendor-tested source state exactly -- all 26
+# hook is to reproduce the vendor-tested source state exactly -- all 32
 # replayed patches apply with zero fuzz against the pinned commit).
 define AIC8800_APPLY_DEBIAN_PATCH_SERIES
 	cd $(@D) && while read -r p; do \

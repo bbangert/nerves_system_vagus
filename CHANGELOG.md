@@ -1,5 +1,110 @@
 # Changelog
 
+## v0.3.0
+
+Built in full and booted on one NVMe Q6A by OTA, through the
+nerves_system_vagus product layer (vagus 0.18.0); measurements are under
+"Measured" below and in docs/validation.md. GRUB 2.16 is shipped but not
+boot-tested.
+
+* `nerves_system_br` 1.35.5 → 1.36.1: Buildroot 2026.08.2 → 2026.11 and
+  Erlang/OTP 29.1.3 → 29.2 (erts 17.1.3). Against the Nerves-patched 2026.11 tree every
+  `BR2_` symbol in `nerves_defconfig` exists, none is in `Config.in.legacy`,
+  and the defconfig resolves with every requested value kept. The resolved
+  config differs from 2026.08.2's only by symbols that default on
+  (`LIBOPENSSL_ENABLE_TLS_DEPRECATED_EC`, two `*_ARCH_SUPPORTS` helpers).
+  `BR2_aarch64=y` is now Buildroot's default architecture and stays set
+  explicitly. The external toolchain is still declared GCC 15 / headers
+  6.0; 2026.11 adds GCC 16 and 7.2/7.3 headers as choices, none selected.
+  CI and `.tool-versions` move to OTP 29.2 and Elixir 1.20.5.
+* Enabled packages that change version in Buildroot 2026.11: GRUB 2.14 →
+  2.16, linux-firmware 20260810 → 20261019, libopenssl 3.6.5 → 3.5.10
+  (Buildroot moved back to the 3.5 series), libp11 0.4.18 → 0.4.20 and
+  libconfuse 3.3 → 3.4. Nothing else this system enables changes version
+  (busybox 1.38.0, wpa_supplicant 2.12, e2fsprogs, alsa-utils, fwup 1.17.2
+  and the Nerves packages are as before).
+  * GRUB: every module in `BR2_TARGET_GRUB2_BUILTIN_MODULES_EFI` still
+    exists in 2.16. The native NVMe disk driver 2.16 adds is not built for
+    arm64-efi. Buildroot reverts 2.16's 4 GB limit on arm64 EFI allocations,
+    so allocation behaves as in 2.14. `grub.cfg` is unchanged.
+  * linux-firmware: every file `dragon-q6a-firmware` installs, including the
+    two license files its `legal-info` hook copies, exists at the same path
+    and is byte-identical in 20261019, so the CDSP matched-pair check is
+    unaffected. The RTL87XX BT set gains the rtl8761cu files.
+  * The busybox modalias patch applies at `--fuzz=0` after Buildroot's own
+    busybox patches, and busybox master still truncates modalias names at the
+    first dot, so the patch stays.
+* `fastrpc` 1.0.8 → 1.0.10. 1.0.9 and 1.0.10 add dynamic domain discovery
+  (a watcher thread and `/dev/fastrpc-*` scan), per-domain hash tables
+  instead of fixed session arrays, validation of DSP-supplied buffer lengths,
+  and `dspqueue.h` as an installed header. `dsprpcd` now exits without
+  restarting on `EBUSY` or an unsupported domain, so the supervising app sees
+  the exit ([docs/dsp-supervision.md](docs/dsp-supervision.md)). The legacy
+  `cdsp` domain still opens `/dev/fastrpc-cdsp-secure` first, the library is
+  still `libcdsprpc.so`, the search-path patch still applies, and the new
+  sources have no new dependency; the changed C files pass a `gcc` syntax
+  check on the host.
+* `aic8800` and `aic8800-firmware` → radxa-pkg/aic8800 `5a7b23b`, from the
+  untagged commit after deb release `-11`. The newest release lacks
+  `fix-linux-7.3-usb-firmware-init-fs.patch`: Linux 7.3 roots kernel threads
+  at nullfs, so the vendor loader's `filp_open("/lib/firmware/...")` fails
+  when the probe runs in a kthread, and `d13d079` carries no fix. That would
+  leave `wlan0` and Bluetooth without firmware on 7.3.x; it is read from the
+  source and the 7.3.8 tree and has not been observed on hardware. All 32
+  replayed patches apply at `--fuzz=0`; the series gained six (a 6.12 and a
+  7.4 build fix, the sprintf overlap fix, device IDs, an AIC8800DC variant fix
+  and the init-fs fix). The new patch cannot apply to the CRLF
+  `aicbluetooth.c`, so that one file is converted to LF before the replay;
+  the two skipped patches are unchanged and stay skipped. In the full build
+  against the 7.3.8 tree the three modules link with vermagic 7.3.8, `aic_btusb` still registers a BlueZ HCI
+  (`CONFIG_BLUEDROID` 0), and `aic_load_fw` and `aic8800_fdrv` reference
+  `userspace_init_fs` where the `d13d079` modules do not. The firmware
+  directory is unchanged. On the board every firmware file uploads without
+  failure; see "Measured".
+* `dragon-q6a-firmware` stays at hexagon-dsp-binaries `2113cae`. Between it
+  and the current head the CDSP and ADSP directories this recipe installs
+  and the three license files are byte-identical; only other boards' files
+  changed, and the tarball grew by about 170 MB.
+
+### Measured
+
+On 2026-12-13, one Dragon Q6A booted from NVMe, updated by OTA to a build of
+this branch with the vagus 0.18.0 product layer. The full Buildroot 2026.11
+build succeeded on the first attempt with no fixes.
+
+* Built: kernel 7.3.8, GRUB 2.16 (`bootaa64.efi`, 892,928 bytes),
+  linux-firmware 20261019, fastrpc 1.0.10, busybox 1.38.0, OpenSSL 3.5.10,
+  OTP 29.2 (erts 17.1.3), wpa_supplicant 2.12, fwup 1.17.2. `aic8800_fdrv.ko`
+  and `aic_load_fw.ko` reference `userspace_init_fs`, which the kernel
+  exports GPL.
+* Booted: firmware validated, kernel 7.3.8. `:crypto.info_lib()` reports
+  OpenSSL 3.5.10, verified TLS 1.3 HTTPS requests succeed, and the supported
+  curve, cipher and hash counts (87/51/19) match the previous build.
+* WiFi/BT: all aic8800 firmware files upload without failure, `wlan0` and
+  `hci0` are present, and a scan returns 11 access points including WPA2 and
+  WPA3-SAE networks. The kernel err/warn messages in dmesg are the same set
+  as on the previous build, including the existing
+  `aic_load_fw ... probe ... failed with error -1` lines.
+* DSP: the adsp and cdsp remoteprocs run; `/dev/fastrpc-adsp`, `-cdsp` and
+  `-cdsp-secure` and the unsuffixed `libcdsprpc.so` are present;
+  `fastrpc_test` reports all applicable tests passed (run on the new build
+  only, with no baseline run on the old one).
+* GPU: `/dev/dri/renderD128` is present.
+
+Not tested:
+
+* **GRUB 2.16 booting.** An OTA does not rewrite `bootaa64.efi` (only the
+  `complete` task does) and no fresh flash was done, so the board booted
+  through the GRUB already on its disk. 2.16 is shipped on that basis
+  by decision of the maintainer.
+* WiFi association (no network was configured on the board) and Bluetooth
+  beyond the controller being present.
+* The fastrpc daemons. None runs on the idle board, so 1.0.10's
+  exit-instead-of-retry behaviour was not exercised, and no QNN workload
+  was run.
+* Rendering on the GPU.
+* Anything beyond a 10-minute soak.
+
 ## v0.2.0
 
 * Linux 7.3.8 and nerves_system_br 1.35.5 booted on an NVMe Q6A by A/B OTA
