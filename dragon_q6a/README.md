@@ -12,7 +12,7 @@ and `base/docs/`.
 
 | Feature | Description |
 | --- | --- |
-| Containers | podman 6.2.1 + netavark (nftables) + cgroup v2 — not yet device-proven on this image |
+| Containers | podman 6.2.1 + netavark (nftables) + cgroup v2 |
 | Bluetooth userspace | D-Bus, BlueZ (`bluetoothctl`, `btmon`, `btmgmt`, `hciconfig`/`hcitool`), bluez-alsa (A2DP source, SBC); kernel side in `linux-bluetooth.config`; `/etc/bluetooth/main.conf` sets the advertising interval the AIC8800 needs |
 | Memory tuning | `linux-memory.config` (swap/reclaim, `PANIC_TIMEOUT=10`) and `/etc/sysctl.conf` |
 | nfs-utils | `rpc.nfsd`/`rpc.mountd`/`exportfs` for the knfsd in `base/linux-hwdebug.config`; nothing starts them |
@@ -94,7 +94,8 @@ Board rows are in `base/docs/validation.md`.
 
 | Component | Version | Notes |
 |---|---|---|
-| podman | 6.1.4, with netavark 2.1.0, crun 1.31, conmon 2.1.8, catatonit 0.2.1 | ran Core and the bench apps, driven by hand, in a throwaway build, 2026-10-13; not yet device-proven as shipped |
+| podman | 6.1.4, with netavark 2.1.0, crun 1.30.1, conmon 2.1.8, catatonit 0.2.1 | ran Core and the bench apps, driven by hand, in a throwaway build, 2026-10-13; not yet device-proven as shipped |
+| podman, as shipped | 6.2.1, with netavark 2.1.0, crun 1.31 | firmware (vagus 0.18.0) installed by OTA 2026-12-13: containers that were running came back with restart count 0 and kept it over a 10-minute soak, `podman exec` works, TLS 1.3 HTTPS works, Vagus API endpoints return 200 |
 | Container stack (Vagus) | — | the full Vagus stack was device-proven on balenaEngine through v0.4.0 (Core, apps, MQTT, ingress, OTA, unclean power cycle); on the podman image it is pending |
 | QNN from an app container | — | inference on the Hexagon DSP from an app container, 2026-10-12, kernel 7.2.10 |
 | BlueZ / BLE | BlueZ 5.79 | BLE scan/advertise/GATT on the onboard AIC8800, 2026-07-25/26; a TP-Link UB500 USB dongle discoverable via bluetoothd/D-Bus. BlueZ cancels discovery when the requesting D-Bus client disconnects, so inbound scanning needs a persistent client |
