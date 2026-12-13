@@ -1,5 +1,16 @@
 # Changelog
 
+## v0.8.0
+
+Base moves to nerves_system_rubik_pi3 v0.3.0. Not yet built or
+hardware-validated.
+
+* `nerves_system_br` 1.35.5 → 1.36.1: Buildroot 2026.08.2 → 2026.11,
+  Erlang/OTP 29.1.3 → 29.2.
+* Base v0.3.0: fastrpc 1.0.10, hexagon-dsp-binaries pinned to the ADSP
+  00249.1 image that linux-firmware 20261019 ships.
+* podman 6.1.4 → v6.2.1, crun 1.30.1 → 1.31.
+
 ## v0.7.0
 
 Repo tag v0.12.0. Kernel moves from Qualcomm's qcom-next tree to mainline
