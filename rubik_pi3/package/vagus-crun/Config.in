@@ -11,8 +11,8 @@ config BR2_PACKAGE_VAGUS_CRUN
 	select BR2_PACKAGE_LIBCAP
 	select BR2_PACKAGE_LIBSECCOMP
 	help
-	  crun 1.30.1 (json-c based, replaces YAJL since 1.28), built
-	  from the release tarball. Vagus-owned because the stock
+	  crun (json-c based, replaces YAJL since 1.28), built from
+	  the release tarball. Vagus-owned because the stock
 	  Buildroot crun package is 1.24 and cannot be redefined from
 	  an external tree.
 
