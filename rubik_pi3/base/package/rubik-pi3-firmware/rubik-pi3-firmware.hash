@@ -1,13 +1,13 @@
 # Locally computed: every file below was downloaded from its pinned URL and
 # sha256'd directly (2026-08-05, Rubik Pi 3 WiFi/BT bring-up session).
 #
-# linux-msm/hexagon-dsp-binaries @ ec521f11 (main download)
-sha256  aa080f2d1ea6db71e1029feb416ba36eaa5e92ec2e171e4cadfddf2a69c1fa61  rubik-pi3-firmware-ec521f11f9be79f0813dc04aab6a9d8dc21f3d53.tar.gz
+# linux-msm/hexagon-dsp-binaries @ f37e2236 (main download)
+sha256  7e644a5db73730bf5474660bfb51be7e447a937a55e694fc696a2300eebd6a11  rubik-pi3-firmware-f37e22362bf0068bad84ad614e5598a43b979542.tar.gz
 sha256  eeaa182d413a4bc36efd503f8f3285cc96d63a51624ea1b24ebcf305c2c3403e  LICENSE.qcom
 sha256  8401a2253b19272c59537567194d0b264e7ef466379334ff6cea0beec7b8165d  LICENSE.qcom-2
 sha256  587f418475edca46ab0f9a864bb2c06a94aaf5e401023aeb7bffaa1b95a485f8  LICENSE.MIT
 
-# armbian/firmware @ d9846710, brcm/ (AP6256 CLM and NVRAM)
+# armbian/firmware @ 0fd4fb89, brcm/ (AP6256 CLM and NVRAM)
 sha256  2dbd7d22fc9af0eb560ceab45b19646d211bc7b34a1dd00c6bfac5dd6ba25e8a  brcmfmac43456-sdio.clm_blob
 sha256  588430b4c2c167ca035f17da7478bec3d4922487152610d385d5ccb8f7c0a75f  nvram_ap6256.txt
 

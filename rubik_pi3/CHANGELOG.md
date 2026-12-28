@@ -1,5 +1,23 @@
 # Changelog
 
+## v0.8.1
+
+Repo tag v0.14.1. Base moves to nerves_system_rubik_pi3 v0.3.2 (v0.3.1 plus documentation
+only): Linux 7.3.8 → 7.3.11 and
+refreshed `hexagon-dsp-binaries` and `armbian/firmware` pins (the installed
+files are unchanged). `base/CHANGELOG.md` has the details.
+
+* crun 1.31 → 1.32.
+* `earmark_parser` 1.4.46 → 1.4.49 (docs-only dependency in `mix.lock`); the release job pins `softprops/action-gh-release` 3.1.1.
+
+Validated on one Rubik Pi 3 on 2026-12-28: firmware built locally from the merged dependency
+updates (this repo's `main` at 5cec9a3 with the base's `main` pulled in, vagus `main`) was
+installed by OTA. The board came back on the new slot, the slot was validated, its containers
+were running and crun was 1.32. A before/after hardware inventory and the kernel-log error
+lines were compared (details in `base/CHANGELOG.md`).
+
+Not booted: GRUB 2.16 (an OTA does not write GRUB) and a fresh flash.
+
 ## v0.8.0
 
 Base moves to nerves_system_rubik_pi3 v0.3.0.

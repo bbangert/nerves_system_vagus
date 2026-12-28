@@ -61,7 +61,7 @@ engine daemon. Three pieces:
 
 | Piece | Where |
 | --- | --- |
-| Engine | `package/vagus-podman` (podman 6.2.1, with the baked `/etc/containers/containers.conf` and `storage.conf`), `package/vagus-netavark` (netavark 2.1.0, nftables driver, no aardvark-dns), `package/vagus-crun` (crun 1.31), all synced from `shared/package/` by `make sync`; Buildroot's `conmon`, `catatonit`, `containers-image-config`, `nftables` and util-linux |
+| Engine | `package/vagus-podman` (podman 6.2.1, with the baked `/etc/containers/containers.conf` and `storage.conf`), `package/vagus-netavark` (netavark 2.1.0, nftables driver, no aardvark-dns), `package/vagus-crun` (crun 1.32), all synced from `shared/package/` by `make sync`; Buildroot's `conmon`, `catatonit`, `containers-image-config`, `nftables` and util-linux |
 | Kernel support | `linux-containers.config` — a **shared** fragment (`shared/`, `make sync`, `make check`); overlayfs, cgroup controllers, nftables + NAT, bridge/veth, seccomp, `CGROUP_BPF` |
 | Runtime mounts | `erlinit.config.fragment` mounts `cgroup2` on `/sys/fs/cgroup` and `configfs`; both GRUB slots in `base/grub.cfg` pass `cgroup_no_v1=all cgroup_enable=memory` |
 

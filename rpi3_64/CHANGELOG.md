@@ -16,6 +16,22 @@ follows:
    releases, and Linux kernel updates. They're also made to fix bugs and add
    features to the build infrastructure.
 
+## v0.3.3
+
+Repo tag v0.14.1.
+
+* crun 1.31 → 1.32. The container stack is an input to the artifact, so this
+  needs a new version to produce a new artifact.
+* `earmark_parser` 1.4.46 → 1.4.49 (docs-only dependency in `mix.lock`); the release job pins `softprops/action-gh-release` 3.1.1.
+
+Validated on one rpi3_64 board on 2026-12-28: firmware built locally from the merged dependency
+updates (this repo's `main` at 5cec9a3, vagus `main`) was installed by OTA.
+The board came back on the new slot, the slot was validated, its containers
+were running and crun was 1.32. A before/after hardware inventory and the
+kernel-log error lines were compared.
+
+Not booted: a fresh flash.
+
 ## v0.3.2
 
 Built for the first time and validated on hardware on 2026-12-13. The

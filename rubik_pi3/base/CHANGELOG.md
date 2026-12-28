@@ -1,5 +1,44 @@
 # Changelog
 
+## v0.3.2
+
+Documentation only; the built system is unchanged from v0.3.1. The README and
+`docs/validation.md` now record that Linux 7.3.11 booted on one Rubik Pi 3 by
+OTA on 2026-12-28 (they still said it had not booted). No capability proof was
+moved or re-dated, GRUB 2.16 is still unbooted and no fresh flash was done.
+
+## v0.3.1
+
+Dependency refresh. CI ran a full Buildroot build of the dependency-update
+branch (VERSION was still 0.3.0), not of the tagged release. Tested on one
+Rubik Pi 3 by OTA (`fwup` upgrade over SSH) from a 7.3.8 system, with
+firmware built locally from `main` (the merged dependency update) through the
+nerves_system_vagus product layer and the vagus application (vagus `main`):
+
+* The board came back on the new slot, the slot was validated and its one
+  app container restarted. It was back on the network, over the onboard
+  WiFi that is its only link, 28 s after the upload finished.
+* A before/after inventory (sound cards, devfreq, RTC, watchdog, thermal
+  zones, network interfaces, block devices, DRM, PCI, USB, hwmon, Bluetooth,
+  loaded modules) is identical to the 7.3.8 system's, Bluetooth hci0 is
+  present, and the kernel log has no new error lines.
+* Not done: a fresh flash of this release. GRUB is not replaced by an OTA,
+  so the GRUB 2.16 build stays unbooted by this test.
+
+* Kernel mainline stable 7.3.8 → 7.3.11 (kernel.org tarball). Patches
+  0003-0007 apply to 7.3.11 with `patch -p1 --fuzz=0`, no offsets and
+  none dropped: none of them is in 7.3.11. Booted on one Rubik Pi 3 by OTA
+  (see above).
+* `hexagon-dsp-binaries` `ec521f11` → `f37e2236` (9 commits adding or
+  updating other SoCs' shells: QCS615, SA8797P, Eliza). The CDSP c3-00134
+  and ADSP 00249.1 shell directories and the three license files are
+  identical at both pins, so the installed files do not change.
+* `armbian/firmware` `d9846710` → `0fd4fb89`: the CLM blob and NVRAM
+  are byte-identical at the new head. `rubikpi-ai/rubikpi3-firmware`
+  `040261c2` is already its head.
+* CI: `softprops/action-gh-release` 3.0.5 → 3.1.1. Docs-only dependency
+  `earmark_parser` 1.4.46 → 1.4.49 in `mix.lock`.
+
 ## v0.3.0
 
 * `nerves_system_br` 1.35.5 → 1.36.1: Buildroot 2026.08.2 → 2026.11 and

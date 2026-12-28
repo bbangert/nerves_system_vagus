@@ -33,7 +33,7 @@ at power-on. Everything else is on the UFS module: the U-Boot
 environment, kernels, and root filesystems.
 
 The module has 4096-byte logical sectors, which stock tooling does not
-expect. This system builds mainline U-Boot (v2027.01-rc1) in Buildroot
+expect. This system builds mainline U-Boot (v2027.01-rc5) in Buildroot
 with UFS/SCSI support, and ships a flashing path that writes a 4096-byte
 GPT (see "Flashing and upgrades"). Flash U-Boot to the NOR once over USB
 maskrom (a host-side `rkdeveloptool` step, see
@@ -241,7 +241,7 @@ host" with nothing on the FPC connector (6.1 fails the link the same way).
 
 Mainline support for the ROCK 4D is improving: the dts landed in 6.15,
 ethernet/PCIe/USB/HDMI-audio/UFS were complete around 6.17, and mainline
-U-Boot supports the board since v2026.01 (this system uses v2027.01-rc1). A
+U-Boot supports the board since v2026.01 (this system uses v2027.01-rc5). A
 future migration to a mainline kernel plus Panfrost would drop most of
 the vendor code this system carries.
 

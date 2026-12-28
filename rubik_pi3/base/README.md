@@ -60,8 +60,9 @@ reflash over EDL.
 
 Unless a row says otherwise, its proof was taken on the nerves_system_br
 1.34.4 / toolchain 15.3.0 line with the qcom-next kernel (a pre-7.3.8
-snapshot). The current kernel is mainline 7.3.8, which has been booted but
-only partly re-measured: see [Kernel](#kernel). The Buildroot 2026.11 build
+snapshot). The current kernel is mainline 7.3.11 (7.3.8 and 7.3.11 have both been
+booted; 7.3.8 was only partly re-measured and 7.3.11 only booted): see
+[Kernel](#kernel). The Buildroot 2026.11 build
 was booted and spot-checked on 2026-12-13, with GRUB 2.16 not boot-tested; see
 [docs/validation.md](docs/validation.md). The evidence for every row,
 with dates, is in [docs/validation.md](docs/validation.md).
@@ -114,7 +115,7 @@ package is not on Hex; depend on this repository):
 
 # in deps():
 {:nerves_system_rubik_pi3,
- github: "bbangert/nerves_system_rubik_pi3", tag: "v0.3.0",
+ github: "bbangert/nerves_system_rubik_pi3", tag: "v0.3.2",
  runtime: false, targets: :rubik_pi3}
 ```
 
@@ -222,7 +223,7 @@ application data.
 
 ## Kernel
 
-The kernel is mainline stable Linux 7.3.8 from kernel.org. The device
+The kernel is mainline stable Linux 7.3.11 from kernel.org. The device
 tree is the in-tree `qcom/qcs6490-thundercomm-rubikpi3`.
 
 The board was brought up on Qualcomm's qcom-next integration tree
@@ -247,9 +248,15 @@ the qcomtee service failures. Not re-measured on mainline: Venus video
 decode, the Adreno GPU, DSP/FastRPC inference, CDSP thermal cooling
 (mainline lacks qcom-next's cooling patch) and UFS boot.
 
-What qcom-next carries for this board that 7.3.8 lacks (only the Venus and
+Mainline 7.3.11 booted on one RUBIK Pi 3 by A/B OTA on 2026-12-28: the board
+came back on WiFi, its only link, and the slot validated. The hardware
+inventory matched 7.3.8's and the kernel log had no new error lines. Nothing
+else was re-measured on it.
+
+What qcom-next carries for this board that 7.3.11 lacks (only the Venus and
 Adreno SMMU items are shipped, as local patches 0005-0007 below; they build
-but have not run on hardware yet):
+and are in the 7.3.11 kernel that booted, but no Venus or GPU workload has
+run on hardware yet):
 
 - EUD on the USB-C High-Speed path (debug only). Mainline keeps EUD
   disabled and wires the connector straight to the DWC3, which is the
@@ -288,15 +295,16 @@ and the kernel NFS server, for hardware-debug tooling). Five patches:
   `0006-arm64-dts-qcom-kodiak-add-adreno-smmu-interconnect.patch`: the
   arm-smmu code that votes an interconnect path while the SMMU is active,
   and the GEM_NOC path on the Adreno SMMU node that gives it something to
-  vote. From qcom-next (posted to the list, not in mainline 7.3.8). A failed
+  vote. From qcom-next (posted to the list, not in mainline 7.3.11). A failed
   bandwidth vote only warns, as upstream does: it leaves the SMMU no worse
   than unpatched mainline, and aborting would take the GPU's IOMMU down.
 - `0007-arm64-dts-qcom-sc7280-venus-dma-coherent.patch`: `dma-coherent` on
   the Venus node, from qcom-next (posted to the list, marked for stable).
 
 0005-0007 were compile-checked on 7.3.8 (arm-smmu objects, and the DTB shows
-`dma-coherent` on Venus and `interconnects` on the Adreno SMMU) but have
-not run on hardware.
+`dma-coherent` on Venus and `interconnects` on the Adreno SMMU). The 7.3.11
+kernel that carries them booted by OTA, but no Venus or GPU workload has run
+on hardware.
 
 On qcom-next, an `arm-smmu ... iova=0x40100000 cbfrsynra=0x1c80` fault
 sometimes followed NVMe probe. It came from the Root Port's own AER/PME

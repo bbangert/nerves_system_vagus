@@ -120,7 +120,7 @@ is not on Hex; depend on this repository):
 
 # in deps():
 {:nerves_system_dragon_q6a,
- github: "bbangert/nerves_system_dragon_q6a", tag: "v0.3.0",
+ github: "bbangert/nerves_system_dragon_q6a", tag: "v0.3.1",
  runtime: false, targets: :dragon_q6a}
 ```
 
@@ -205,7 +205,7 @@ the same byte offsets with a 4096-byte-sector GPT):
 
 ## Kernel
 
-Mainline Linux **7.3.8** (`BR2_LINUX_KERNEL_CUSTOM_VERSION_VALUE`) with the
+Mainline Linux **7.3.11** (`BR2_LINUX_KERNEL_CUSTOM_VERSION_VALUE`) with the
 in-tree `qcom/qcs6490-radxa-dragon-q6a` devicetree. The configuration is
 `linux-7.3.defconfig` plus the `linux-hwdebug.config` fragment
 (hardware-debug device classes). Notable settings: `QCOM_FASTRPC` built in,
@@ -214,7 +214,7 @@ policy routing for `vintage_net`, `VIDEO_QCOM_IRIS` off so Venus keeps the
 codec, and a 60 s deferred-probe timeout so the GPU SMMU outlasts the
 gpucc module load.
 
-Board patches in `patches/linux/`, none of which is in mainline v7.3.8:
+Board patches in `patches/linux/`, none of which is in mainline v7.3.11:
 
 - `0001`: USB3. Enables the SuperSpeed controller and the USB-A SS lanes
   (a USB-only trim of Armbian's USB3/HDMI patch).

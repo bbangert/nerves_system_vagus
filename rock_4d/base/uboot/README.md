@@ -13,7 +13,7 @@ kernels and root filesystems:
 ## Build
 
 Buildroot builds `u-boot-rockchip-spi.bin` (`BR2_TARGET_UBOOT` in
-`nerves_defconfig`) from mainline U-Boot v2027.01-rc1,
+`nerves_defconfig`) from mainline U-Boot v2027.01-rc5,
 `rock-4d-rk3576_defconfig` plus `ufs.fragment`. binman packs the Rockchip
 DDR-init TPL and BL31 from `rkbin/` (provenance and hashes in
 `rkbin/README.md`). The result lands in the system's `images/` directory.
@@ -107,7 +107,7 @@ rkdeveloptool rd                                        # reboot
 ```
 
 Verify on the serial console: the U-Boot banner should read
-v2027.01-rc1.
+v2027.01-rc5.
 
 `rk3576_spl_loader_v1.09.108.bin` is the RK3576 maskrom download loader,
 built from the Rockchip vendor SDK's U-Boot (`./make.sh rk3576` packs it

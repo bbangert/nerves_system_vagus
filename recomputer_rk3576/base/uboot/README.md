@@ -19,7 +19,7 @@ or if U-Boot's FIT sector drifts from fwup's.
 
 ## Build
 
-Buildroot builds mainline U-Boot v2027.01-rc3 from `generic-rk3576_defconfig`
+Buildroot builds mainline U-Boot v2027.01-rc5 from `generic-rk3576_defconfig`
 plus `emmc.fragment`; binman packs the DDR-init TPL and BL31 from `rkbin/`
 (provenance and hashes in `rkbin/README.md`). Buildroot installs
 `idbloader.img` and `u-boot.itb` to `images/`. binman also makes

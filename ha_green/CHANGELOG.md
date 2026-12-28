@@ -3,6 +3,22 @@
 Headings are this target's `VERSION`. Git tags are repo-wide and can differ;
 an entry names its repo tag where it does.
 
+## v0.3.1
+
+Repo tag v0.14.1. Base moves to nerves_system_ha_green v0.3.1: the kernel pin only. The
+bootloader is unchanged. `base/CHANGELOG.md` has the details.
+
+* crun 1.31 → 1.32.
+* `earmark_parser` 1.4.46 → 1.4.49 (docs-only dependency in `mix.lock`); the release job pins `softprops/action-gh-release` 3.1.1.
+
+Validated on one Home Assistant Green (eMMC) on 2026-12-28: firmware built locally from the merged dependency
+updates (this repo's `main` at 5cec9a3 with the base's `main` pulled in, vagus `main`) was
+installed by OTA. The board came back on the new slot, the slot was validated, its containers
+were running and crun was 1.32. A before/after hardware inventory and the kernel-log error
+lines were compared (details in `base/CHANGELOG.md`).
+
+Not booted: a fresh install.
+
 ## v0.3.0
 
 Base moves to nerves_system_ha_green v0.3.0.
