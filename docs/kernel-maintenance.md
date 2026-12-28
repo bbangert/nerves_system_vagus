@@ -13,11 +13,11 @@ force-pushed, so pin a `qcom-next-*` snapshot tag there, never the branch.
    `patch -p1 --fuzz=0`. Regenerate any patch that needs fuzz or an
    offset; drop one only once its change is in the new tree. Today:
    - `0003` (sc7280 qmp-ufs HS-G4 PHY init table) is absent from mainline
-     (7.3.8) and qcom-next.
+     (7.3.11) and qcom-next.
    - `0004` (`aspm-no-l1ss` on `&pcie1_port0`) works around the M.2 link
      dropping once L1.1 is allowed. Drop it only after an NVMe proves
      stable with L1.1 on the new tree.
-   - `0005`-`0007` are qcom-next fixes (not yet in mainline 7.3.8): the
+   - `0005`-`0007` are qcom-next fixes (not yet in mainline 7.3.11): the
      arm-smmu interconnect vote, the kodiak Adreno SMMU `interconnects`
      that feeds it, and `dma-coherent` on the Venus node. Drop each once
      the new tree has it (0005 and 0006 go together).

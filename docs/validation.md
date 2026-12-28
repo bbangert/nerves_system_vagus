@@ -24,7 +24,7 @@ does not ship them.
 Brought up on hardware 2026-10-23 (128 GB UFS board, stock Thundercomm
 boot firmware `BOOT.MXF.1.0.c1-00364-KODIAKLA-1`): first on the
 mainline-7.2.10 build, then on the qcom-next kernel. "proven" means on
-qcom-next unless marked. The system now ships mainline 7.3.8; the last
+qcom-next unless marked. The system now ships mainline 7.3.11; the last
 column says what was re-run on it (see "Mainline 7.3.8 boot" below).
 
 | Gate | Status | On 7.3.8 |
@@ -108,8 +108,8 @@ Not tested:
 | Component | Version | Notes |
 |---|---|---|
 | Boot firmware | Thundercomm `BOOT.MXF.1.0.c1-00364-KODIAKLA-1` (XBL + UEFI 6.0.250904) on UFS LUNs 1-6 | not written by Nerves; provides the (unused-by-default) firmware DT |
-| Kernel | Shipped now: mainline **7.3.8** + 5 patches (`patches/linux/`); booted 2026-12-08. The proofs in this file were taken on Qualcomm **qcom-next** tag `qcom-next-7.3-rc4-20261014` (7.3.0-rc4) | qcom-next is the kernel meta-qcom builds for QCS6490 (`linux-qcom-next`, same pin). `0003` is the SoC-generic qmp-ufs HS-G4 PHY init table (sc7280) from Radxa's kernel tree; `0004` sets `aspm-no-l1ss` on the M.2 port. Neither is in mainline or qcom-next. `0005`-`0007` are qcom-next's arm-smmu interconnect vote, the kodiak Adreno SMMU `interconnects` and Venus `dma-coherent`; built, not yet run on hardware |
-| Devicetree | in-tree `qcom/qcs6490-thundercomm-rubikpi3.dtb` (mainline 7.3.8 now; qcom-next's on the 2026-10-23 proofs) | loaded by GRUB from the active slot |
+| Kernel | Shipped now: mainline **7.3.11** + 5 patches (`patches/linux/`); 7.3.8 booted 2026-12-08, 7.3.11 not yet booted. The proofs in this file were taken on Qualcomm **qcom-next** tag `qcom-next-7.3-rc4-20261014` (7.3.0-rc4) | qcom-next is the kernel meta-qcom builds for QCS6490 (`linux-qcom-next`, same pin). `0003` is the SoC-generic qmp-ufs HS-G4 PHY init table (sc7280) from Radxa's kernel tree; `0004` sets `aspm-no-l1ss` on the M.2 port. Neither is in mainline or qcom-next. `0005`-`0007` are qcom-next's arm-smmu interconnect vote, the kodiak Adreno SMMU `interconnects` and Venus `dma-coherent`; built, not yet run on hardware |
+| Devicetree | in-tree `qcom/qcs6490-thundercomm-rubikpi3.dtb` (mainline 7.3.11 now; qcom-next's on the 2026-10-23 proofs) | loaded by GRUB from the active slot |
 | GRUB | Shipped now: 2.16 (Buildroot 2026.11), built 2026-12-13 but not boot-tested (an OTA does not write `bootaa64.efi`). Booted 2026-12-08: 2.14; 2.12 on the 2026-10-23 proofs. arm64-efi | builtin modules incl. `squash4`, `loadenv`, `fdt`, `regexp` |
 | Buildroot | Shipped now: 2026.11 via nerves_system_br 1.36.1 (Erlang/OTP 29.2), built and booted by OTA 2026-12-13. Previously booted 2026-12-08: 2026.08.2 via 1.35.5, OTP 29.1.3. The 2026-10-23 proofs ran on 2026.05.2 via nerves_system_br 1.34.4, OTP 29.0.6 |
 | Toolchain | `aarch64-nerves-linux-gnu` 15.3.1 (glibc); 15.3.0 on the 2026-10-23 proofs | `-march=armv8.2-a` |
