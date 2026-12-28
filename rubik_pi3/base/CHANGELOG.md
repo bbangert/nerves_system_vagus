@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.3.2
+
+Documentation only; the built system is unchanged from v0.3.1. The README and
+`docs/validation.md` now record that Linux 7.3.11 booted on one Rubik Pi 3 by
+OTA on 2026-12-28 (they still said it had not booted). No capability proof was
+moved or re-dated, GRUB 2.16 is still unbooted and no fresh flash was done.
+
 ## v0.3.1
 
 Dependency refresh. CI ran a full Buildroot build of the dependency-update
