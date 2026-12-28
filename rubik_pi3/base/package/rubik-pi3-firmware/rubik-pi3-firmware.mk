@@ -108,7 +108,7 @@
 #
 ################################################################################
 
-RUBIK_PI3_FIRMWARE_VERSION = ec521f11f9be79f0813dc04aab6a9d8dc21f3d53
+RUBIK_PI3_FIRMWARE_VERSION = f37e22362bf0068bad84ad614e5598a43b979542
 RUBIK_PI3_FIRMWARE_SITE = $(call github,linux-msm,hexagon-dsp-binaries,$(RUBIK_PI3_FIRMWARE_VERSION))
 RUBIK_PI3_FIRMWARE_LICENSE = Qualcomm firmware license, MIT, Broadcom bcm43xx firmware license
 RUBIK_PI3_FIRMWARE_LICENSE_FILES = LICENSE.qcom LICENSE.qcom-2 LICENSE.MIT
@@ -116,7 +116,7 @@ RUBIK_PI3_FIRMWARE_REDISTRIBUTE = NO
 RUBIK_PI3_FIRMWARE_DEPENDENCIES = linux-firmware
 
 # Pinned vendor commits for the AP6256 blobs (see header).
-RUBIK_PI3_FIRMWARE_ARMBIAN_FW_VERSION = d9846710f54da5e4383e2d67311819659ac2cf5c
+RUBIK_PI3_FIRMWARE_ARMBIAN_FW_VERSION = 0fd4fb898218bca0624868aedefa4c1ed87570d3
 RUBIK_PI3_FIRMWARE_ARMBIAN_FW_SITE = \
 	https://raw.githubusercontent.com/armbian/firmware/$(RUBIK_PI3_FIRMWARE_ARMBIAN_FW_VERSION)/brcm
 RUBIK_PI3_FIRMWARE_VENDOR_FW_VERSION = 040261c20ef198bae98eecaba4eb70c614f02984
