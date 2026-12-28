@@ -4,8 +4,8 @@
 #
 ################################################################################
 
-# Upstream main at 2026-12-09, four commits past tag
-# 5.0+git20260123.5f7be68d-11. 0001-0034 mirror the debian/patches from the
+# Upstream main at 2026-12-14, release
+# 5.0+git20260123.5f7be68d-12. 0001-0034 mirror the debian/patches from the
 # same commit in series order; they carry kernel-version guards internally,
 # so the full series is safe (and is exactly what Radxa's dkms deb applies on
 # every kernel). Three of them (0006/0022/0034) are regenerated with
@@ -17,7 +17,7 @@
 # get_fw_path override copy, 0036 puts the "rx eapol" print behind the
 # driver's debug level, 0037 drops a stray trace_printk, whose mere presence
 # makes the kernel print its "DEBUG kernel" banner when aic8800_fdrv loads.
-AIC8800_VERSION = 5a7b23b5e0b4f984718dedfa92bb4d85fa94be73
+AIC8800_VERSION = d0b8883ce132d1d80b81ba1677a62ddf1f1d2cd9
 AIC8800_SITE = $(call github,radxa-pkg,aic8800,$(AIC8800_VERSION))
 # The kernel modules declare MODULE_LICENSE("GPL") (GPL-2.0-or-later);
 # radxa-pkg's repository-level LICENSE (their packaging) is GPL-3.0.

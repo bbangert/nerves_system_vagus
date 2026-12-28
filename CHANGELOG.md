@@ -1,5 +1,41 @@
 # Changelog
 
+## v0.4.1
+
+Dependency refresh. CI ran a full Buildroot build of the dependency-update
+branch (VERSION was still 0.4.0), not of the tagged release. The kernel pin
+was tested on one ROCK 4D (UFS module) by OTA (`fwup` upgrade over SSH), with
+firmware built locally from `main` (the merged dependency update) through the
+nerves_system_vagus product layer and the vagus application (vagus `main`,
+Home Assistant Core 2026.12.3 supported):
+
+- The board came back on the new slot, the slot was validated and the
+  containers started (Home Assistant Core among them). It was back 33 s after
+  the upload finished.
+- A before/after inventory (sound cards, devfreq, RTC, watchdog, thermal
+  zones, network interfaces, block devices, DRM, PCI, USB, hwmon, Bluetooth,
+  loaded modules) is identical to the previous system's, and the kernel log
+  has no new error lines.
+- With aic8800 `d0b8883` the onboard WiFi associated and got a lease,
+  Bluetooth hci0 is present, and Ethernet is up.
+- Not booted: U-Boot v2027.01-rc5 and BL31 v1.25. The board still runs
+  U-Boot v2027.01-rc1 from its SPI NOR, and `rock4d-bootloader status`
+  reports that the shipped loader differs from the NOR. A fresh flash was
+  not tested either.
+
+- Kernel `armbian/linux-rockchip` `rk-6.12-rkr1.1` `996d724` -> `5997adef4f9ed1b3ecff983c841c9d19689999b7`
+  (2026-12-25, still 6.12.81). The three board patches apply unchanged. The
+  range touches this board only through the shared HDMI/VOP2 colour-format
+  sync fix (`dw-hdmi-qp.c`, `rockchip_drm_vop2.c`); the rest is reComputer and
+  DshanPi device trees, camera/touch/audio drivers and the pcf8563 RTC.
+- U-Boot v2027.01-rc1 -> v2027.01-rc5 (v2027.01 is not tagged yet). The only
+  RK3576 change is the clock driver probing after bind in SPL.
+- rkbin BL31 v1.24 -> v1.25. DDR v1.13 is still the latest.
+- aic8800 `5a7b23b5` -> `d0b8883` (packaging-only upstream changes).
+- `mix.lock`: earmark_parser 1.4.46 -> 1.4.49.
+- U-Boot v2027.01-rc5 and BL31 v1.25 reach a board only through a fresh flash
+  or `rock4d-bootloader update`, not OTA, and have not been booted.
+
 ## v0.4.0
 
 - nerves_system_br 1.35.5 -> 1.36.1 (Buildroot 2026.08.2 -> 2026.11,
