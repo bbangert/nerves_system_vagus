@@ -2,7 +2,8 @@
 
 ## v0.8.1
 
-Repo tag v0.14.1. Base moves to nerves_system_rubik_pi3 v0.3.1: Linux 7.3.8 → 7.3.11 and
+Repo tag v0.14.1. Base moves to nerves_system_rubik_pi3 v0.3.2 (v0.3.1 plus documentation
+only): Linux 7.3.8 → 7.3.11 and
 refreshed `hexagon-dsp-binaries` and `armbian/firmware` pins (the installed
 files are unchanged). `base/CHANGELOG.md` has the details.
 
