@@ -16,14 +16,17 @@ Source: https://github.com/rockchip-linux/rkbin. License: `LICENSE` (also
   proven with mainline U-Boot on the ROCK 4D, where v1.12 and older mis-sized
   a 6 GB part (row_3_4 with the second chip select high). From commit
   `14ece058efc139853642663800d86ed468923115`.
-- **BL31 v1.24** and `LICENSE` are from commit
-  `ecb4fcbe954edf38b3ae037d5de6d9f5bccf81f4`, the BL31 proven with mainline
-  U-Boot on the RK3576 (ROCK 4D). The factory image runs v1.20 under a
-  vendor U-Boot.
+- **BL31 v1.25** is from commit `973b9438392b827dab5591dcb449814cc339e2d9`
+  ("rk3576: bl31: update version to v1.25", 2026-06-01), git blob
+  `5597abe15214a55a93097ec78b737ccdd9ff3f54`. It has not been booted on this
+  board. The previous v1.24 was proven with mainline U-Boot on the RK3576
+  (ROCK 4D); the factory image runs v1.20 under a vendor U-Boot.
+- `LICENSE` is from commit `ecb4fcbe954edf38b3ae037d5de6d9f5bccf81f4`;
+  upstream has since corrected typos in it.
 
 | File | rkbin path | sha256 |
 | --- | --- | --- |
 | `rk3576_ddr_lp4_2112MHz_lp5_2736MHz_v1.08.bin` | `bin/rk35/rk3576_ddr_lp4_2112MHz_lp5_2736MHz_v1.08.bin` | `7403cf1663d4b0c9d7c692014e0852e60f0d3977209ec75fa755c293f54e2d50` |
 | `rk3576_ddr_lp4_2112MHz_lp5_2736MHz_v1.13.bin` | `bin/rk35/rk3576_ddr_lp4_2112MHz_lp5_2736MHz_v1.13.bin` | `f697151bdd09d31bf7a1e49d63796a6a200e81bf8f9a766c2e95c840e88fc0ce` |
-| `rk3576_bl31_v1.24.elf` | `bin/rk35/rk3576_bl31_v1.24.elf` | `e2cf4e0e920dfe1daa6412c05f49dc7e5c0f9888d3a3e8eecc85fbe1e86a23d1` |
+| `rk3576_bl31_v1.25.elf` | `bin/rk35/rk3576_bl31_v1.25.elf` | `a709eb309746a46c192405fe95b725a668c20ee05b134478838a69e723bfafb2` |
 | `LICENSE` | `LICENSE` | `d2765124a2c24d71aba3cbc6cdd6975a5a297821264eb6c26378a4c16cd16e92` |

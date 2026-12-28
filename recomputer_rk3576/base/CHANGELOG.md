@@ -1,5 +1,59 @@
 # Changelog
 
+## 0.3.1
+
+- Linux: armbian/linux-rockchip `rk-6.12-rkr1.1` 996d7248 (2026-11-11) ->
+  5997adef (2026-12-25), still 6.12.81. 55 commits, mostly a reComputer dtsi
+  reorganisation (new `rk3576-recomputer-common.dtsi`), plus an ES8311 codec
+  fix, an HDMI/VOP2 colour-format fix and camera/panel drivers this system
+  does not use.
+- `linux/0003` (ES8311 routes) is dropped: the tree now carries the same
+  routes. `linux/0001` loses its `vdd_gpu_s0` always-on node, now in the
+  tree's common dtsi. `linux/0002` now removes the GPU OPP override from
+  `rk3576-recomputer-common.dtsi`, where the tree moved it. `linux/0004` is
+  re-based onto the new file layout.
+- U-Boot v2027.01-rc3 -> v2027.01-rc5 (v2027.01 is not released yet) and
+  rkbin BL31 v1.24 -> v1.25. Nothing under RK3576, Rockchip or binman changed
+  between rc3 and rc5 (the generic-rk3576 defconfig and `rk3576_common.h`
+  are identical), and `uboot/emmc.fragment` needs no change. The DDR TPL
+  stays v1.08.
+- Only a fresh flash (the fwup `complete` task, MaskROM or
+  `recomputer-bootloader update`) writes U-Boot and BL31; an OTA does not.
+  The rebuilt U-Boot and BL31 have not been booted: the tested board still
+  runs U-Boot v2027.01-rc3 from the eMMC loader area, and
+  `recomputer-bootloader status` reports both `idbloader.img` and
+  `u-boot.itb` differ from the shipped images. They reach a board only
+  through a fresh flash or `recomputer-bootloader update --yes`.
+- CI ran a full Buildroot build of the dependency-update branch (VERSION was
+  still 0.3.0), not of the tagged release. The new kernel with the reworked
+  board patches was tested on one reComputer RK3576 (module devkit, eMMC) by
+  OTA (`fwup` upgrade over SSH), with firmware built locally from `main`
+  (the merged dependency update) through the nerves_system_vagus product
+  layer and the vagus application (vagus `main`, Home Assistant Core
+  2026.12.3 supported). The board came back on the new slot 32 s after the
+  upload finished, the slot was validated and the containers started (Home
+  Assistant Core among them). A before/after inventory (sound cards,
+  devfreq, RTC, watchdog, thermal zones, network interfaces, block devices,
+  DRM, PCI, USB, hwmon, Bluetooth, loaded modules) and the kernel log were
+  compared: the ES8311 sound card (card 0, playback and capture PCMs), the
+  HDMI and DP sound cards, NPU/GPU/VOP devfreq, the PCF85063 RTC, the
+  watchdog, Ethernet, Bluetooth hci0 and the wlan0 device are present,
+  and the RK1820 PCIe card (1d87:182a) enumerated, took its firmware and
+  reported Online. There are no new kernel-log error lines.
+- Not tested: audio playback or capture (the sound cards and PCMs
+  enumerate), onboard WiFi association (wlan0 exists, but the board is on
+  Ethernet) and a fresh flash.
+- Visible on the board, from the upstream device-tree reorganisation:
+  - The camera pipeline (rkcif, rkisp, rkvpss, MIPI CSI) is no longer in the
+    board device tree. Upstream moved it to overlays
+    (`recomputer-rk3576-devkit-cam{0,1}-rpi-v{2,3}.dtso`), which this system
+    does not install or apply, so `/sys/class/video4linux` is empty where
+    0.3.0 listed the ISP/CIF nodes. No sensor was attached in either case.
+  - ALSA card order changed: DP is now card 1 and HDMI card 2 (previously
+    HDMI 1, DP 2). ES8311 stays card 0.
+  - The device-tree model string is now "Seeed Studio reComputer RK3576
+    Module DevKit" (was "Seeed Studio ReComputer RK3576 Module Dev Kit").
+
 ## 0.3.0
 
 - nerves_system_br 1.35.5 -> 1.36.1 (Buildroot 2026.08.2 -> 2026.11,

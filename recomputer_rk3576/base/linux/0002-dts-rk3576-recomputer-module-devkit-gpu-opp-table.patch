@@ -1,7 +1,7 @@
 From: Ben Bangert <ben@groovie.org>
 Subject: [PATCH] dts: rk3576-recomputer-module-devkit: use the SoC GPU OPP table
 
-The Seeed dts replaces every GPU OPP with a copy that has no
+The Seeed common dtsi replaces every GPU OPP with a copy that has no
 opp-supported-hw. The table keeps rockchip,supported-hw, so the OPP core
 gets a supported-hw mask and rejects each such OPP ("Invalid
 opp-supported-hw property (-22)"); Mali then runs with no OPPs and no
@@ -9,16 +9,15 @@ devfreq. The 6.12 rk3576.dtsi tags its GPU OPPs with opp-supported-hw
 bin masks, so dropping the override restores the SoC table (300-900 MHz
 on a standard RK3576, as on the ROCK 4D).
 
---- a/arch/arm64/boot/dts/rockchip/rk3576-recomputer-rk3576-module-devkit.dts
-+++ b/arch/arm64/boot/dts/rockchip/rk3576-recomputer-rk3576-module-devkit.dts
-@@ -139,74 +139,6 @@
-     };
+--- a/arch/arm64/boot/dts/rockchip/rk3576-recomputer-common.dtsi
++++ b/arch/arm64/boot/dts/rockchip/rk3576-recomputer-common.dtsi
+@@ -498,81 +498,6 @@
+ 	status = "okay";
  };
  
--/*
-- * Without this the OPP framework rejects all OPPs because
-- * rockchip,supported-hw is set (bin-based matching) but the
-- */
+-/* Panfrost reads no speed-bin on this SoC, so the stock table with
+- * rockchip,supported-hw has every OPP rejected and probe fails;
+- * rebuild the entries mask-free instead. */
 -&gpu_opp_table {
 -	/delete-node/ opp-300000000;
 -	/delete-node/ opp-400000000;
@@ -27,6 +26,14 @@ on a standard RK3576, as on the ROCK 4D).
 -	/delete-node/ opp-700000000;
 -	/delete-node/ opp-800000000;
 -	/delete-node/ opp-900000000;
+-	/* RK3576S/J/M masked variants would also match nothing. */
+-	/delete-node/ opp-s-800000000;
+-	/delete-node/ opp-j-m-300000000;
+-	/delete-node/ opp-j-m-400000000;
+-	/delete-node/ opp-j-m-500000000;
+-	/delete-node/ opp-j-m-600000000;
+-	/delete-node/ opp-j-m-700000000;
+-	/delete-node/ opp-j-m-800000000;
 -
 -	opp-300000000 {
 -		opp-hz = /bits/ 64 <300000000>;
@@ -83,6 +90,6 @@ on a standard RK3576, as on the ROCK 4D).
 -	};
 -};
 -
- &threshold {
- 	temperature = <60000>;
+ &iep {
+ 	status = "okay";
  };
