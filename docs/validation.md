@@ -11,8 +11,9 @@ nerves_system_br 1.35.3 / toolchain 15.3.1 (v0.6.0 there, v0.1.0 here) and
 then 1.35.5 (Buildroot 2026.08.2, Erlang/OTP 29.1.3) and the move to
 mainline 7.3.8 were booted on hardware on 2026-12-08; only what the
 "Mainline 7.3.8 boot" section lists was re-observed, and every other proof date
-is for the older line. The 1.36.1 move (Buildroot 2026.11) was built and booted
-by OTA on 2026-12-13; the "Buildroot 2026.11 build and boot" section lists what
+is for the older line. Mainline 7.3.11 booted by OTA on 2026-12-28 (see
+"Mainline 7.3.11 boot"); nothing else was re-measured on it. The 1.36.1 move
+(Buildroot 2026.11) was built and booted by OTA on 2026-12-13; the "Buildroot 2026.11 build and boot" section lists what
 was and was not checked, and GRUB 2.16 was not boot-tested.
 
 The tables are kept as recorded. Rows about podman and the Home Assistant
@@ -25,7 +26,8 @@ Brought up on hardware 2026-10-23 (128 GB UFS board, stock Thundercomm
 boot firmware `BOOT.MXF.1.0.c1-00364-KODIAKLA-1`): first on the
 mainline-7.2.10 build, then on the qcom-next kernel. "proven" means on
 qcom-next unless marked. The system now ships mainline 7.3.11; the last
-column says what was re-run on it (see "Mainline 7.3.8 boot" below).
+column says what was re-run on 7.3.8 (see "Mainline 7.3.8 boot" below), and
+7.3.11 only booted (see "Mainline 7.3.11 boot").
 
 | Gate | Status | On 7.3.8 |
 | --- | --- | --- |
@@ -65,6 +67,19 @@ Not re-measured on mainline: Venus video decode, the Adreno GPU, DSP/FastRPC
 inference, CDSP thermal cooling (mainline lacks qcom-next's cooling patch) and
 UFS boot. The Venus and GPU re-runs also cover patches 0005-0007, which have
 only been compiled.
+
+## Mainline 7.3.11 boot (2026-12-28)
+
+Mainline 7.3.11 booted on one RUBIK Pi 3 by A/B OTA (`fwup` upgrade over SSH)
+from a 7.3.8 system. The board came back on WiFi, its only link, the slot
+validated and its app container restarted. The hardware inventory (sound
+cards, devfreq, RTC, watchdog, thermal zones, network interfaces, block
+devices, DRM, PCI, USB, hwmon, Bluetooth, loaded modules) is identical to
+7.3.8's and the kernel log has no new error lines.
+
+Nothing else was re-measured on 7.3.11, so every proof date in this file is
+unchanged. GRUB is not replaced by an OTA, so GRUB 2.16 is still unbooted
+here, and no fresh flash was done.
 
 ## Buildroot 2026.11 build and boot (2026-12-13)
 
@@ -108,7 +123,7 @@ Not tested:
 | Component | Version | Notes |
 |---|---|---|
 | Boot firmware | Thundercomm `BOOT.MXF.1.0.c1-00364-KODIAKLA-1` (XBL + UEFI 6.0.250904) on UFS LUNs 1-6 | not written by Nerves; provides the (unused-by-default) firmware DT |
-| Kernel | Shipped now: mainline **7.3.11** + 5 patches (`patches/linux/`); 7.3.8 booted 2026-12-08, 7.3.11 not yet booted. The proofs in this file were taken on Qualcomm **qcom-next** tag `qcom-next-7.3-rc4-20261014` (7.3.0-rc4) | qcom-next is the kernel meta-qcom builds for QCS6490 (`linux-qcom-next`, same pin). `0003` is the SoC-generic qmp-ufs HS-G4 PHY init table (sc7280) from Radxa's kernel tree; `0004` sets `aspm-no-l1ss` on the M.2 port. Neither is in mainline or qcom-next. `0005`-`0007` are qcom-next's arm-smmu interconnect vote, the kodiak Adreno SMMU `interconnects` and Venus `dma-coherent`; built, not yet run on hardware |
+| Kernel | Shipped now: mainline **7.3.11** + 5 patches (`patches/linux/`); 7.3.8 booted 2026-12-08, 7.3.11 booted by OTA 2026-12-28 (boot only). The proofs in this file were taken on Qualcomm **qcom-next** tag `qcom-next-7.3-rc4-20261014` (7.3.0-rc4) | qcom-next is the kernel meta-qcom builds for QCS6490 (`linux-qcom-next`, same pin). `0003` is the SoC-generic qmp-ufs HS-G4 PHY init table (sc7280) from Radxa's kernel tree; `0004` sets `aspm-no-l1ss` on the M.2 port. Neither is in mainline or qcom-next. `0005`-`0007` are qcom-next's arm-smmu interconnect vote, the kodiak Adreno SMMU `interconnects` and Venus `dma-coherent`; built and in the 7.3.11 kernel that booted, no Venus or GPU workload run yet |
 | Devicetree | in-tree `qcom/qcs6490-thundercomm-rubikpi3.dtb` (mainline 7.3.11 now; qcom-next's on the 2026-10-23 proofs) | loaded by GRUB from the active slot |
 | GRUB | Shipped now: 2.16 (Buildroot 2026.11), built 2026-12-13 but not boot-tested (an OTA does not write `bootaa64.efi`). Booted 2026-12-08: 2.14; 2.12 on the 2026-10-23 proofs. arm64-efi | builtin modules incl. `squash4`, `loadenv`, `fdt`, `regexp` |
 | Buildroot | Shipped now: 2026.11 via nerves_system_br 1.36.1 (Erlang/OTP 29.2), built and booted by OTA 2026-12-13. Previously booted 2026-12-08: 2026.08.2 via 1.35.5, OTP 29.1.3. The 2026-10-23 proofs ran on 2026.05.2 via nerves_system_br 1.34.4, OTP 29.0.6 |
