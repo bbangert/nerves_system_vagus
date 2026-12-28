@@ -1,5 +1,31 @@
 # Changelog
 
+## 0.3.1
+
+- Kernel pin moved from the `armbian/linux-rockchip` `rk-6.12-rkr1.1` tip of
+  2026-11-11 (`996d724`) to the tip of 2026-12-25 (`5997adef`), still kernel
+  6.12.81.
+- U-Boot v2026.04, the DDR v1.18 and BL31 v1.43 blobs and the U-Boot patches
+  are unchanged: a bump to U-Boot v2026.10 with newer DDR and BL31 blobs was
+  tried and reverted, because BL31 v1.45 and later move FIT segments that
+  `uboot/stock-fit-contract.txt` does not allow and this FIT is meant to match
+  the one Home Assistant OS builds.
+- `softprops/action-gh-release` 3.0.5 -> 3.1.1 in the release job.
+- CI ran a full Buildroot build of the dependency-update branch (VERSION was
+  still 0.3.0), not of the tagged release.
+- Validated: firmware built locally from `main` (the merged dependency
+  update) through the nerves_system_vagus product layer and the vagus
+  application, installed by OTA (`fwup` upgrade over SSH) onto one Home
+  Assistant Green (eMMC). The board was back 42 s after the upload finished,
+  on the new slot; the slot was validated and four containers ran, Home
+  Assistant Core among them. A before/after inventory (sound cards, devfreq,
+  RTC, watchdog, thermal zones, network interfaces, block devices, DRM, PCI,
+  USB, hwmon, Bluetooth, loaded modules) was identical apart from USB
+  enumeration order, the kernel log had no new error lines, and Ethernet was
+  up. The board still ran U-Boot 2026.04, as expected since the bootloader is
+  unchanged in this release.
+- Not tested: a fresh install (SD installer or `green-install-emmc`).
+
 ## 0.3.0
 
 - Built against nerves_system_br 1.36.1 (Buildroot 2026.11, Erlang/OTP 29.2),
