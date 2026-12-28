@@ -32,7 +32,7 @@
 #
 ################################################################################
 
-AIC8800_FIRMWARE_VERSION = 5a7b23b5e0b4f984718dedfa92bb4d85fa94be73
+AIC8800_FIRMWARE_VERSION = d0b8883ce132d1d80b81ba1677a62ddf1f1d2cd9
 AIC8800_FIRMWARE_SITE = $(call github,radxa-pkg,aic8800,$(AIC8800_FIRMWARE_VERSION))
 AIC8800_FIRMWARE_LICENSE = PROPRIETARY (Aicsemi firmware, redistributed by radxa-pkg)
 AIC8800_FIRMWARE_LICENSE_FILES = LICENSE debian/copyright
