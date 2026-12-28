@@ -29,9 +29,9 @@ BR2_ROOTFS_POST_IMAGE_SCRIPT="${NERVES_DEFCONFIG_DIR}/post-createfs.sh"
 BR2_LINUX_KERNEL=y
 BR2_LINUX_KERNEL_CUSTOM_TARBALL=y
 # armbian/linux-rockchip branch rk-6.12-rkr1.1 (Rockchip BSP 6.12 + stable
-# merges + Armbian fixes; kernel 6.12.81), pinned to the 2026-11-11 tip.
+# merges + Armbian fixes; kernel 6.12.81), pinned to the 2026-12-25 tip.
 # The board's device tree is added by the patch under linux/.
-BR2_LINUX_KERNEL_CUSTOM_TARBALL_LOCATION="https://github.com/armbian/linux-rockchip/archive/996d72489207eaf9807bab6cc0d4e205b5fac5b9.tar.gz"
+BR2_LINUX_KERNEL_CUSTOM_TARBALL_LOCATION="https://github.com/armbian/linux-rockchip/archive/5997adef4f9ed1b3ecff983c841c9d19689999b7.tar.gz"
 BR2_LINUX_KERNEL_PATCH="${NERVES_DEFCONFIG_DIR}/linux"
 # rockchip_linux_defconfig + the RK3566 fragment, plus Nerves requirements.
 BR2_LINUX_KERNEL_USE_DEFCONFIG=y
