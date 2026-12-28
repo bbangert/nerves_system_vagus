@@ -4,9 +4,9 @@
 #
 # Out-of-tree driver for the Q6A's onboard AIC8800D80 WiFi 6 + BT 5.4
 # module (Quectel FCU760K, USB a69c:8d80), from Radxa's official
-# packaging of the Aicsemi vendor SDK. Pinned to an untagged commit after
-# deb release 5.0+git20260123.5f7be68d-11 because the newest release
-# lacks fix-linux-7.3-usb-firmware-init-fs.patch: Linux 7.3 roots kernel
+# packaging of the Aicsemi vendor SDK. Pinned to the commit of deb release
+# 5.0+git20260123.5f7be68d-12, the first release carrying
+# fix-linux-7.3-usb-firmware-init-fs.patch: Linux 7.3 roots kernel
 # threads at nullfs, so the vendor's filp_open("/lib/firmware/...") fails
 # whenever the probe runs in a kthread (the 8d81 re-enumeration is probed
 # from the USB hub thread). Keep in lockstep with package/aic8800-firmware
@@ -86,7 +86,7 @@
 #
 ################################################################################
 
-AIC8800_VERSION = 5a7b23b5e0b4f984718dedfa92bb4d85fa94be73
+AIC8800_VERSION = d0b8883ce132d1d80b81ba1677a62ddf1f1d2cd9
 AIC8800_SITE = $(call github,radxa-pkg,aic8800,$(AIC8800_VERSION))
 AIC8800_LICENSE = GPL-2.0 (driver source), GPL-3.0+ (packaging)
 AIC8800_LICENSE_FILES = LICENSE debian/copyright

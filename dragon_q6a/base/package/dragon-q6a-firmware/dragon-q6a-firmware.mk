@@ -37,7 +37,7 @@
 #
 ################################################################################
 
-DRAGON_Q6A_FIRMWARE_VERSION = 2113cae26e994948ffc871d29f6206631ee2fc81
+DRAGON_Q6A_FIRMWARE_VERSION = f37e22362bf0068bad84ad614e5598a43b979542
 DRAGON_Q6A_FIRMWARE_SITE = $(call github,linux-msm,hexagon-dsp-binaries,$(DRAGON_Q6A_FIRMWARE_VERSION))
 DRAGON_Q6A_FIRMWARE_LICENSE = Qualcomm firmware license, MIT, r8169 firmware license, Linaro firmware license
 DRAGON_Q6A_FIRMWARE_LICENSE_FILES = LICENSE.qcom LICENSE.qcom-2 LICENSE.MIT
